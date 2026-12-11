@@ -1,0 +1,69 @@
+# `Kom360:submit_post`: fields and media previews
+
+Source: the Kom360 MCP server (`kom360-api`, `src/mcp/server.ts` and `src/services/posts.ts`), December 2026. The server is the authority: if a field here is refused, trust the error message and the latest `Kom360:get_onboarding`.
+
+## Contents
+- Post fields
+- Variant fields
+- Answer
+- Media previews
+
+## Post fields
+
+| Field | Values |
+|---|---|
+| `title` | 1 to 200 characters (internal, for the approver) |
+| `slug` | optional, `^[a-z0-9][a-z0-9-]{0,79}$`; the call is idempotent by slug |
+| `type` | `tender`, `feature`, `topic`, `welcome`, `share`, `joker` (decides the approval rule) |
+| `pillar` | key of a pillar of `get_brief.strategy.pillars`; unknown key: `post.pillar_unknown` |
+| `priority` | 1 to 100: 30 high, 20 normal (default), 10 low |
+| `source_url`, `entry_url` | optional URLs (where the idea comes from, where the post leads) |
+| `variants` | 1 to 20 variants, one per account |
+
+## Variant fields
+
+| Field | Values |
+|---|---|
+| `account` | social account id (uuid) or handle |
+| `format` | `carousel_pdf`, `carousel`, `short`, `reel`, `poll`, `image`, `text` |
+| `text` | up to 10,000 characters (the network's own limit is usually lower: check it) |
+| `first_comment` | up to 5,000 characters |
+| `mentions`, `hashtags` | up to 50 each |
+| `media` | up to 20 items `{ url? , local_path?, type, order? }`, `type` in `image`, `video`, `pdf`, `gif`, `audio`, `link`; `url` or `local_path` required |
+| `music` | `{ title, author?, library?, commercial_license }` for a video |
+| `scheduled_at` | ISO date-time with offset |
+| `scheduled_date` | `YYYY-MM-DD`, used when `scheduled_at` is absent: the network's default slot that day |
+| `publish_via` | `agent` (default) or `human_mobile` |
+| `note` | up to 2,000 characters, for the approver |
+
+## Answer
+
+- Every variant starts as `proposed`.
+- `scheduled_at_adjusted`: the reasons the server moved times (`default_slot`, `min_delay`, `min_gap`, `one_per_day`). The whole post moves by the same gap, keeping the spacing between variants.
+- `previews_missing` and `next_step: "upload_media_previews"` while a media has no preview.
+
+## Media previews
+
+The original stays on the machine or NAS; the reviewer sees a light preview.
+
+1. `Kom360:request_media_preview_upload` with `variant`, `media_index` (0 for the first media), `kind` and `content_type`.
+2. HTTP PUT the file to `upload.url` with `upload.headers` (link valid 2 hours).
+3. `Kom360:confirm_media_preview` with `preview`. The answer lists `variant_previews_missing`.
+
+| Kind | Rules |
+|---|---|
+| `image` (still media, or first page of a PDF) | WebP (JPEG accepted), 1080 px wide at most, 300 KB |
+| `poster` (cover of a video) | same as `image` |
+| `clip` (optional) | 6 s at most, 480p, no sound, MP4 (H.264) or WebM, 2 MB |
+| `thumbnail` | 320 px wide, 50 KB, first media of each variant only; kept after the purge |
+
+The same file (same `url` or `local_path`) used by several variants of the post needs one upload. Example commands (from the Kom360 guide):
+
+```
+ffmpeg -i original.jpg -vf "scale='min(1080,iw)':-2" -c:v libwebp -quality 75 preview.webp
+ffmpeg -ss 1 -i video.mp4 -frames:v 1 -vf "scale='min(1080,iw)':-2" -c:v libwebp -quality 75 poster.webp
+ffmpeg -ss 0 -t 6 -i video.mp4 -an -vf "scale=-2:480" -c:v libx264 -crf 30 -pix_fmt yuv420p -movflags +faststart clip.mp4
+curl -X PUT -H "Content-Type: image/webp" -H "x-upsert: true" --data-binary @preview.webp "$UPLOAD_URL"
+```
+
+Refusals: `preview_too_large`, `preview_bad_type`, `preview_bad_dimensions` (make it lighter and ask for a new link); `preview_quota` (stop uploading previews: the post stays readable by its link or path); `preview_not_uploaded` (upload first); `preview_kind_mismatch`, `preview_too_many`.
