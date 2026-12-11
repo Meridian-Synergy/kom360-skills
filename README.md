@@ -1,0 +1,87 @@
+# Kom360 skills for Claude
+
+[Version française](README.fr.md)
+
+Seven Agent Skills that teach Claude to do community management **with Kom360**: the memory of your social accounts (targets, rules per account, daily caps, journal, posts to approve, editorial strategy, tasks), served to your AI through the Kom360 MCP server.
+
+The skills follow Kom360's own logic: the server enforces the rules, a person approves, the AI proposes, and every gesture is reserved before it is made and logged after. They never publish a post that was not approved, never apply a rule or a strategy change by themselves, and stop on emergency pauses and read-only subscriptions.
+
+## The skills
+
+| Skill | What it does | Kom360 tools |
+|---|---|---|
+| [kom360-starting-the-day](skills/kom360-starting-the-day/SKILL.md) | Opens a work session and says what to do today. Starts nothing. | `get_status`, `get_onboarding`, `declare_instance`, `get_tasks_due`, `get_revision_requests`, `get_publications_due` |
+| [kom360-drafting-posts](skills/kom360-drafting-posts/SKILL.md) | Writes one variant per network from the strategy, voice and account rules, then submits for approval. | `get_tasks_due`, `start_job`, `get_brief`, `submit_post`, `request_media_preview_upload`, `confirm_media_preview`, `finish_job` |
+| [kom360-checking-posts](skills/kom360-checking-posts/SKILL.md) | A 24-point grid before submitting: forbidden topics, account rules, verifiable facts, language, length, voice, media rights, timing. | `get_brief` |
+| [kom360-running-engagement](skills/kom360-running-engagement/SKILL.md) | A cautious engagement job: reserve each gesture, respect caps and refusals, record each outcome. | `get_tasks_due`, `start_job`, `get_brief`, `reserve_action`, `record_action`, `propose_target`, `submit_finding`, `record_audience`, `record_post_metrics`, `report_incident`, `finish_job` |
+| [kom360-revising-and-publishing](skills/kom360-revising-and-publishing/SKILL.md) | Answers revision memos, publishes only what Kom360 lists as due, records each publication. | `get_revision_requests`, `submit_post_revision`, `request_media_preview_upload`, `confirm_media_preview`, `get_publications_due`, `record_publication`, `report_incident` |
+| [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | A sourced weekly review from statistics, the journal and pillar shares. Read only. | `get_status`, `get_brief`, and the Kom360 REST reads (`/stats`, `/jobs`, `/actions`, `/strategy`) |
+| [kom360-proposing-changes](skills/kom360-proposing-changes/SKILL.md) | Turns repeated facts into proposals (rule, strategy block, learning, task, target) that a person accepts or dismisses. | `propose_rule`, `propose_strategy_change`, `propose_learning`, `propose_task`, `propose_target`, `get_brief` |
+
+Every skill carries the same guardrails ([shared/guardrails.md](shared/guardrails.md)): accept refusals, stop on emergency pauses and on `billing.read_only`, no server answer means no action, never invent an identifier, talk in the person's language and write in the account's language.
+
+## Before you start
+
+1. A Kom360 organisation, with at least one social account and its rules set (otherwise the server answers `no_policy`).
+2. An **AI instance key** (`k360_...`), created in the Kom360 App (AI instances). It is shown once. Its rights decide what the skills can do: `read` (status, reviews), `gestures` (jobs, gestures, readings, rule proposals), `posts` (drafting, revising, publishing, strategy proposals).
+3. The Kom360 MCP server connected to Claude: `https://mcp.kom360.com`.
+
+In these skills, tools are written `Kom360:tool_name`. In Claude Code they appear as `mcp__kom360__tool_name` when the server is added under the name `kom360`.
+
+## Install in Claude Code
+
+Connect the MCP server (keep the key out of any git repository):
+
+```
+claude mcp add --transport http kom360 https://mcp.kom360.com --header "Authorization: Bearer k360_..."
+```
+
+Then copy the skills:
+
+- for you, in every project: `~/.claude/skills/<skill-name>/SKILL.md`
+- for one project, shared with its team through git: `.claude/skills/<skill-name>/SKILL.md`
+
+```
+git clone <this repository> kom360-skills
+mkdir -p ~/.claude/skills
+cp -r kom360-skills/skills/* ~/.claude/skills/
+```
+
+Claude Code picks up skill changes live; if a new skill does not show, run `/reload-skills`. A skill runs when its description matches the request, or by name (`/kom360-starting-the-day`).
+
+The weekly review reads the Kom360 REST API with `curl`: export the key as `KOM360_KEY` in the shell that runs Claude Code.
+
+## Install in claude.ai
+
+Custom skills need code execution to be enabled (Settings, Capabilities). On Team and Enterprise plans an owner may have to allow skills for the organisation.
+
+1. Add Kom360 as a custom connector with the URL `https://mcp.kom360.com` (check your plan supports custom connectors and that the connector can send the key).
+2. Build the ZIP files: `./scripts/package.sh` writes one `dist/<skill-name>.zip` per skill, with the skill folder at the root of the ZIP, as claude.ai requires.
+3. Upload each ZIP: Customize, Skills, "+", Create skill, Upload a skill (or from claude.ai/plugins, depending on your interface).
+
+Without a shell, `kom360-weekly-review` cannot reach the REST statistics: it says so and offers the App's CSV export instead.
+
+## Check the format
+
+```
+python3 scripts/check_skills.py         # this pack's checks
+python3 scripts/check_skills.py --fix   # also re-syncs the shared guardrails into every SKILL.md
+```
+
+The script checks the frontmatter (allowed keys, `name` matching its folder, lowercase and hyphens, no reserved word, `description` non-empty, no angle brackets, at most 200 characters), the size of each `SKILL.md`, the links and anchors, references kept one level deep, a table of contents in long references, the 26 Kom360 tool names, the shared guardrails block, and the absence of em dashes.
+
+The 200-character description limit is stricter than the Agent Skills specification (1,024): the claude.ai help article on custom skills states 200, so the pack keeps to it.
+
+Official validators used too: `quick_validate.py` from [anthropics/skills](https://github.com/anthropics/skills) (skill-creator) and `agentskills validate` from the `skills-ref` package ([agentskills.io](https://agentskills.io/specification)).
+
+## Sources
+
+- Agent Skills specification: https://agentskills.io/specification
+- Claude platform docs, Agent Skills overview and best practices: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
+- Claude Code skills: https://code.claude.com/docs/en/skills
+- claude.ai help: https://support.claude.com/en/articles/12512180-using-skills-in-claude and https://support.claude.com/en/articles/12512198-creating-custom-skills
+- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Kom360 is a Meridian Synergy product.
