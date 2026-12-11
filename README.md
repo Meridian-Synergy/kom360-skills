@@ -42,7 +42,7 @@ Then copy the skills:
 - for one project, shared with its team through git: `.claude/skills/<skill-name>/SKILL.md`
 
 ```
-git clone <this repository> kom360-skills
+git clone https://github.com/Meridian-Synergy/kom360-skills.git
 mkdir -p ~/.claude/skills
 cp -r kom360-skills/skills/* ~/.claude/skills/
 ```
@@ -85,3 +85,7 @@ Official validators used too: `quick_validate.py` from [anthropics/skills](https
 ## License
 
 MIT, see [LICENSE](LICENSE). Kom360 is a Meridian Synergy product.
+
+## Contributing
+
+Bug fixes and improvements are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
