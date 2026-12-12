@@ -2,7 +2,7 @@
 name: kom360-starting-the-day
 description: Opens a Kom360 work session. Reads status, due tasks, revisions and publications due, then says what to do today. Use when starting social media work with Kom360.
 license: MIT
-compatibility: Needs the Kom360 MCP server (https://mcp.kom360.com) connected with an AI instance key (k360_...).
+compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...).
 metadata:
   version: "0.1.0"
   homepage: "https://kom360.com"

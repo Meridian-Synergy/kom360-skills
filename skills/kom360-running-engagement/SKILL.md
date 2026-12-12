@@ -2,7 +2,7 @@
 name: kom360-running-engagement
 description: Runs a cautious Kom360 engagement job. Reserves each like, follow or comment before doing it, respects caps and refusals, logs every outcome. Use for engagement, scouting or reading tasks.
 license: MIT
-compatibility: Needs the Kom360 MCP server (https://mcp.kom360.com), an AI instance key (k360_...) with the gestures right, and a browser session the person opened.
+compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the gestures right, and a browser session the person opened.
 metadata:
   version: "0.1.0"
   homepage: "https://kom360.com"
@@ -12,7 +12,9 @@ metadata:
 
 One job at a time, one gesture at a time, **always with a token**. The server holds the caps, the schedule, the targets and the journal; this skill asks before each gesture and records what happened. An empty job is a valid result: never widen the criteria to make numbers.
 
-Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Code: `mcp__kom360__tool_name`). Refusal codes: [references/refusals.md](references/refusals.md).
+Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Code: `mcp__kom360__tool_name`). Refusal codes: [references/refusals.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-running-engagement/references/refusals.md).
+
+Reference files are linked by their raw GitHub address: if your skill loader copied only this SKILL.md, read them there.
 
 ## 1. Open the job
 

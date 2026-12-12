@@ -23,14 +23,24 @@ Every skill carries the same guardrails ([shared/guardrails.md](shared/guardrail
 ## Before you start
 
 1. A Kom360 organisation, with at least one social account and its rules set (otherwise the server answers `no_policy`).
-2. An **AI instance key** (`k360_...`), created in the Kom360 App (AI instances). It is shown once. Its rights decide what the skills can do: `read` (status, reviews), `gestures` (jobs, gestures, readings, rule proposals), `posts` (drafting, revising, publishing, strategy proposals).
-3. The Kom360 MCP server connected to Claude: `https://mcp.kom360.com`.
+2. An MCP client connected to the Kom360 MCP server, `https://mcp.kom360.com`, in one of two ways:
+   - **OAuth sign-in**: the client registers itself, you sign in to Kom360 and approve it on the consent screen, which gives it an AI instance in Kom360;
+   - an **AI instance key** (`k360_...`), created in the Kom360 App (AI instances). It is shown once.
+
+   The rights of the instance decide what the skills can do: `read` (status, reviews), `gestures` (jobs, gestures, readings, rule proposals), `posts` (drafting, revising, publishing, strategy proposals).
+3. For the REST reads (weekly review, strategy fallback): a `k360_` key. An OAuth sign-in opens the MCP only, not the REST API.
 
 In these skills, tools are written `Kom360:tool_name`. In Claude Code they appear as `mcp__kom360__tool_name` when the server is added under the name `kom360`.
 
 ## Install in Claude Code
 
-Connect the MCP server (keep the key out of any git repository):
+Connect the MCP server, either with OAuth (then run `/mcp` in Claude Code and sign in):
+
+```
+claude mcp add --transport http kom360 https://mcp.kom360.com
+```
+
+or with an instance key (keep the key out of any git repository):
 
 ```
 claude mcp add --transport http kom360 https://mcp.kom360.com --header "Authorization: Bearer k360_..."
@@ -49,17 +59,30 @@ cp -r kom360-skills/skills/* ~/.claude/skills/
 
 Claude Code picks up skill changes live; if a new skill does not show, run `/reload-skills`. A skill runs when its description matches the request, or by name (`/kom360-starting-the-day`).
 
-The weekly review reads the Kom360 REST API with `curl`: export the key as `KOM360_KEY` in the shell that runs Claude Code.
+The weekly review reads the Kom360 REST API with `curl`: export a `k360_` key as `KOM360_KEY` in the shell that runs Claude Code.
 
 ## Install in claude.ai
 
 Custom skills need code execution to be enabled (Settings, Capabilities). On Team and Enterprise plans an owner may have to allow skills for the organisation.
 
-1. Add Kom360 as a custom connector with the URL `https://mcp.kom360.com` (check your plan supports custom connectors and that the connector can send the key).
+1. Add Kom360 as a custom connector with the URL `https://mcp.kom360.com` and sign in to Kom360 when asked (OAuth); check your plan supports custom connectors.
 2. Build the ZIP files: `./scripts/package.sh` writes one `dist/<skill-name>.zip` per skill, with the skill folder at the root of the ZIP, as claude.ai requires.
 3. Upload each ZIP: Customize, Skills, "+", Create skill, Upload a skill (or from claude.ai/plugins, depending on your interface).
 
 Without a shell, `kom360-weekly-review` cannot reach the REST statistics: it says so and offers the App's CSV export instead.
+
+## Use in Nod
+
+[Nod](https://github.com/n8n-io/nod), the personal agent from n8n Labs, imports these skills too:
+
+1. Connect Nod to the Kom360 MCP server (see "Before you start").
+2. In Nod, open Settings, Skills, Import, and give a GitHub folder link, for example `https://github.com/Meridian-Synergy/kom360-skills/tree/main/skills/kom360-starting-the-day`. You can also paste the content of a `SKILL.md`.
+
+What to know about Nod's import:
+
+- It fetches **only `SKILL.md`**, not the `references/` files. That is why every `SKILL.md` links its reference files by their raw address (`https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/...`): the agent can read them there. These links work the same in Claude Code and claude.ai.
+- It keeps only the `name` and `description` keys of the frontmatter; `license`, `compatibility` and `metadata` are dropped.
+- It accepts a body of at most 20,000 characters and strips shell code blocks (`bash`, `sh`, `shell`, `console`, `powershell`) and inline commands. The format check below keeps every `SKILL.md` within these limits.
 
 ## Check the format
 
@@ -68,7 +91,7 @@ python3 scripts/check_skills.py         # this pack's checks
 python3 scripts/check_skills.py --fix   # also re-syncs the shared guardrails into every SKILL.md
 ```
 
-The script checks the frontmatter (allowed keys, `name` matching its folder, lowercase and hyphens, no reserved word, `description` non-empty, no angle brackets, at most 200 characters), the size of each `SKILL.md`, the links and anchors, references kept one level deep, a table of contents in long references, the 26 Kom360 tool names, the shared guardrails block, and the absence of em dashes.
+The script checks the frontmatter (allowed keys, `name` matching its folder, lowercase and hyphens, no reserved word, `description` non-empty, no angle brackets, at most 200 characters), the size of each `SKILL.md`, the links and anchors, references kept one level deep, a table of contents in long references, the 26 Kom360 tool names, the shared guardrails block, and the absence of em dashes. For Nod, it also checks that each `SKILL.md` stays under 20,000 characters, has no shell code block, and links repository files by their raw address (checked against the local file and its anchors).
 
 The 200-character description limit is stricter than the Agent Skills specification (1,024): the claude.ai help article on custom skills states 200, so the pack keeps to it.
 

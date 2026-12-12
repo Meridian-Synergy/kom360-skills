@@ -25,14 +25,24 @@ Chaque skill porte les mêmes garde-fous ([shared/guardrails.md](shared/guardrai
 ## Avant de commencer
 
 1. Une organisation Kom360, avec au moins un compte social et ses règles réglées (sinon le serveur répond `no_policy`).
-2. Une **clé d'instance d'IA** (`k360_...`), créée dans l'App Kom360 (Instances d'IA). Elle n'est montrée qu'une fois. Ses droits décident de ce que les skills peuvent faire : `read` (état, bilans), `gestures` (passages, gestes, relevés, propositions de règle), `posts` (rédaction, révision, publication, propositions de stratégie).
-3. Le serveur MCP de Kom360 branché sur Claude : `https://mcp.kom360.com`.
+2. Un client MCP branché sur le serveur MCP de Kom360, `https://mcp.kom360.com`, de l'une de deux façons :
+   - **connexion OAuth** : le client s'enregistre, vous vous connectez à Kom360 et l'autorisez sur l'écran de consentement, ce qui lui donne une instance d'IA dans Kom360 ;
+   - une **clé d'instance d'IA** (`k360_...`), créée dans l'App Kom360 (Instances d'IA). Elle n'est montrée qu'une fois.
+
+   Les droits de l'instance décident de ce que les skills peuvent faire : `read` (état, bilans), `gestures` (passages, gestes, relevés, propositions de règle), `posts` (rédaction, révision, publication, propositions de stratégie).
+3. Pour les lectures REST (bilan hebdomadaire, repli pour la stratégie) : une clé `k360_`. Une connexion OAuth n'ouvre que le MCP, pas l'API REST.
 
 Dans les skills, les outils s'écrivent `Kom360:nom_outil`. Dans Claude Code, ils s'affichent `mcp__kom360__nom_outil` quand le serveur est ajouté sous le nom `kom360`.
 
 ## Installer dans Claude Code
 
-Brancher le serveur MCP (la clé reste hors de tout dépôt git) :
+Brancher le serveur MCP, soit par OAuth (lancer ensuite `/mcp` dans Claude Code et se connecter) :
+
+```
+claude mcp add --transport http kom360 https://mcp.kom360.com
+```
+
+soit avec une clé d'instance (la clé reste hors de tout dépôt git) :
 
 ```
 claude mcp add --transport http kom360 https://mcp.kom360.com --header "Authorization: Bearer k360_..."
@@ -51,17 +61,30 @@ cp -r kom360-skills/skills/* ~/.claude/skills/
 
 Claude Code prend en compte les changements de skills à chaud ; si une nouvelle skill n'apparaît pas, lancer `/reload-skills`. Une skill se déclenche quand sa description correspond à la demande, ou par son nom (`/kom360-starting-the-day`).
 
-Le bilan hebdomadaire lit l'API REST de Kom360 avec `curl` : exporter la clé dans `KOM360_KEY` dans le terminal qui lance Claude Code.
+Le bilan hebdomadaire lit l'API REST de Kom360 avec `curl` : exporter une clé `k360_` dans `KOM360_KEY` dans le terminal qui lance Claude Code.
 
 ## Installer dans claude.ai
 
 Les skills personnalisées demandent l'exécution de code activée (Paramètres, Capacités). Sur les offres Team et Enterprise, un propriétaire peut devoir autoriser les skills pour l'organisation.
 
-1. Ajouter Kom360 comme connecteur personnalisé, URL `https://mcp.kom360.com` (vérifier que l'offre permet les connecteurs personnalisés et que le connecteur peut envoyer la clé).
+1. Ajouter Kom360 comme connecteur personnalisé, URL `https://mcp.kom360.com` et se connecter à Kom360 quand c'est demandé (OAuth) ; vérifier que l'offre permet les connecteurs personnalisés.
 2. Fabriquer les ZIP : `./scripts/package.sh` écrit un `dist/<nom-de-la-skill>.zip` par skill, le dossier de la skill à la racine du ZIP, comme claude.ai l'exige.
 3. Téléverser chaque ZIP : Personnaliser, Skills, « + », Créer une skill, Téléverser une skill (ou depuis claude.ai/plugins, selon l'interface).
 
 Sans terminal, `kom360-weekly-review` n'atteint pas les statistiques REST : elle le dit et propose l'export CSV de l'App.
+
+## Utiliser dans Nod
+
+[Nod](https://github.com/n8n-io/nod), l'agent personnel de n8n Labs, importe aussi ces skills :
+
+1. Brancher Nod sur le serveur MCP de Kom360 (voir « Avant de commencer »).
+2. Dans Nod, ouvrir Settings, Skills, Import, et donner le lien d'un dossier GitHub, par exemple `https://github.com/Meridian-Synergy/kom360-skills/tree/main/skills/kom360-starting-the-day`. On peut aussi coller le contenu d'un `SKILL.md`.
+
+Ce qu'il faut savoir de l'import de Nod :
+
+- Il ne récupère **que `SKILL.md`**, pas les fichiers de `references/`. C'est pourquoi chaque `SKILL.md` lie ses fichiers de référence par leur adresse brute (`https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/...`) : l'agent peut les lire là. Ces liens fonctionnent de la même façon dans Claude Code et claude.ai.
+- Il ne garde que les clés `name` et `description` de l'en-tête ; `license`, `compatibility` et `metadata` sont ignorées.
+- Il accepte un corps de 20 000 caractères au plus et retire les blocs de code shell (`bash`, `sh`, `shell`, `console`, `powershell`) et les commandes en ligne. Le contrôle du format ci-dessous garde chaque `SKILL.md` dans ces limites.
 
 ## Contrôler le format
 
@@ -70,7 +93,7 @@ python3 scripts/check_skills.py         # contrôles du pack
 python3 scripts/check_skills.py --fix   # recopie aussi les garde-fous communs dans chaque SKILL.md
 ```
 
-Le script contrôle l'en-tête (clés permises, `name` égal au nom du dossier, minuscules et tirets, pas de mot réservé, `description` non vide, sans chevrons, 200 caractères au plus), la taille de chaque `SKILL.md`, les liens et ancres, les références à un seul niveau, une table des matières dans les références longues, les noms des 26 outils Kom360, le bloc commun de garde-fous et l'absence de tiret cadratin.
+Le script contrôle l'en-tête (clés permises, `name` égal au nom du dossier, minuscules et tirets, pas de mot réservé, `description` non vide, sans chevrons, 200 caractères au plus), la taille de chaque `SKILL.md`, les liens et ancres, les références à un seul niveau, une table des matières dans les références longues, les noms des 26 outils Kom360, le bloc commun de garde-fous et l'absence de tiret cadratin. Pour Nod, il vérifie aussi que chaque `SKILL.md` reste sous 20 000 caractères, ne contient aucun bloc de code shell et lie les fichiers du dépôt par leur adresse brute (contrôlée sur le fichier local et ses ancres).
 
 La limite de 200 caractères de la description est plus stricte que la spécification Agent Skills (1 024) : l'article d'aide de claude.ai sur les skills personnalisées annonce 200, le pack s'y tient.
 
