@@ -77,7 +77,7 @@ Sans terminal, `kom360-weekly-review` n'atteint pas les statistiques REST : elle
 
 [Nod](https://github.com/n8n-io/nod), l'agent personnel de n8n Labs, importe aussi ces skills :
 
-1. Brancher Nod sur le serveur MCP de Kom360 (voir « Avant de commencer »).
+1. Brancher Nod sur Kom360 : dans Nod, Apps, « Connect MCP », adresse `https://mcp.kom360.com`, méthode « browser sign-in » (OAuth ; Kom360 affiche son écran de consentement). La méthode « access token » marche aussi avec une clé `k360_` ; ne pas choisir « API key », que Nod envoie dans un en-tête `X-API-Key` que Kom360 ne lit pas.
 2. Dans Nod, ouvrir Settings, Skills, Import, et donner le lien d'un dossier GitHub, par exemple `https://github.com/Meridian-Synergy/kom360-skills/tree/main/skills/kom360-starting-the-day`. On peut aussi coller le contenu d'un `SKILL.md`.
 
 Ce qu'il faut savoir de l'import de Nod :

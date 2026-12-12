@@ -75,7 +75,7 @@ Without a shell, `kom360-weekly-review` cannot reach the REST statistics: it say
 
 [Nod](https://github.com/n8n-io/nod), the personal agent from n8n Labs, imports these skills too:
 
-1. Connect Nod to the Kom360 MCP server (see "Before you start").
+1. Connect Nod to Kom360: in Nod, Apps, "Connect MCP", URL `https://mcp.kom360.com`, method "browser sign-in" (OAuth; Kom360 shows its consent screen). The "access token" method also works with a `k360_` key; do not pick "API key", which Nod sends in an `X-API-Key` header that Kom360 does not read.
 2. In Nod, open Settings, Skills, Import, and give a GitHub folder link, for example `https://github.com/Meridian-Synergy/kom360-skills/tree/main/skills/kom360-starting-the-day`. You can also paste the content of a `SKILL.md`.
 
 What to know about Nod's import:
