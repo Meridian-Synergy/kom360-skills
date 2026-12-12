@@ -2,7 +2,7 @@
 name: kom360-revising-and-publishing
 description: Answers Kom360 revision memos, then publishes only the variants Kom360 lists as due and logs each result. Use when posts were sent back for changes or when publications are due.
 license: MIT
-compatibility: Needs the Kom360 MCP server (https://mcp.kom360.com), a k360_ key with the posts right, and a browser session for publishing.
+compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right, and a browser session for publishing.
 metadata:
   version: "0.1.0"
   homepage: "https://kom360.com"

@@ -44,6 +44,9 @@ START = "<!-- kom360:guardrails:start -->"
 END = "<!-- kom360:guardrails:end -->"
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 TOOL_RE = re.compile(r"Kom360:([a-z_]+)")
+RAW_PREFIX = "https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/"
+NOD_MAX_CHARS = 20000
+SHELL_FENCE_RE = re.compile(r"^\s*```(bash|sh|shell|console|powershell)\b", re.M | re.I)
 
 
 def slug(heading: str) -> str:
@@ -126,14 +129,26 @@ def check_skill(folder: Path, block: str) -> list:
             if tool not in KOM360_TOOLS and tool != "tool_name":  # placeholder in the naming note
                 errors.append(f"{md.relative_to(ROOT)}: unknown Kom360 tool {tool!r}")
 
-    # Links: relative targets exist, anchors exist, references one level deep.
+    # Nod (n8n Labs) imports SKILL.md alone: under 20,000 characters, no shell blocks.
+    if len(text) > NOD_MAX_CHARS:
+        errors.append(f"{folder.name}: SKILL.md is {len(text)} characters, over {NOD_MAX_CHARS} (Nod)")
+    for lang in SHELL_FENCE_RE.findall(text):
+        errors.append(f"{folder.name}: ```{lang} block in SKILL.md (Nod strips shell blocks)")
+
+    # Links: targets exist, anchors exist, references one level deep.
+    # SKILL.md links repository files by their raw address (Nod fetches SKILL.md only).
     for md in folder.rglob("*.md"):
         content = md.read_text(encoding="utf-8")
         for target in LINK_RE.findall(content):
-            if re.match(r"^[a-z]+:", target):
-                continue
             path_part, _, anchor = target.partition("#")
-            dest = (md.parent / path_part).resolve() if path_part else md
+            if path_part.startswith(RAW_PREFIX):
+                dest = (ROOT / path_part[len(RAW_PREFIX):]).resolve()
+            elif re.match(r"^[a-z]+:", target):
+                continue
+            else:
+                if md == skill_md and path_part:
+                    errors.append(f"{md.relative_to(ROOT)}: relative link {target}; use {RAW_PREFIX}... (Nod fetches SKILL.md only)")
+                dest = (md.parent / path_part).resolve() if path_part else md
             if not dest.exists():
                 errors.append(f"{md.relative_to(ROOT)}: broken link {target}")
                 continue

@@ -2,7 +2,7 @@
 name: kom360-proposing-changes
 description: Turns repeated facts into Kom360 proposals (rule, strategy block, learning, task, target) with reason and evidence, for a person to accept. Never applies them. Use when a rule or strategy seems wrong.
 license: MIT
-compatibility: Needs the Kom360 MCP server (https://mcp.kom360.com) and a k360_ key; rules, tasks and targets need the gestures right, strategy and learnings the posts right.
+compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...); rules, tasks and targets need the gestures right, strategy and learnings the posts right.
 metadata:
   version: "0.1.0"
   homepage: "https://kom360.com"
@@ -12,7 +12,9 @@ metadata:
 
 In Kom360 the AI **proposes** and a **person decides** in the App. No tool here changes a rule, a strategy, a task or a target by itself: each creates a `proposed` item with `next_step: "human_approval"`. Propose little, and only on repeated facts.
 
-Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Code: `mcp__kom360__tool_name`). Shapes of each change: [references/proposals.md](references/proposals.md).
+Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Code: `mcp__kom360__tool_name`). Shapes of each change: [references/proposals.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-proposing-changes/references/proposals.md).
+
+Reference files are linked by their raw GitHub address: if your skill loader copied only this SKILL.md, read them there.
 
 ## Choose the right tool
 

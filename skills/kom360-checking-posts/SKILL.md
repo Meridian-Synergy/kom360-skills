@@ -2,7 +2,7 @@
 name: kom360-checking-posts
 description: Checks a draft post against the Kom360 strategy and account rules before it is submitted or revised. Use to proofread or vet a social post, or when a draft is ready.
 license: MIT
-compatibility: Needs the Kom360 MCP server (https://mcp.kom360.com) for the strategy and rules; works on pasted text otherwise.
+compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), for the strategy and rules; works on pasted text otherwise.
 metadata:
   version: "0.1.0"
   homepage: "https://kom360.com"
@@ -14,6 +14,8 @@ The Kom360 server enforces caps, delays and approvals, but **it does not judge a
 
 Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Code: `mcp__kom360__tool_name`).
 
+Reference files are linked by their raw GitHub address: if your skill loader copied only this SKILL.md, read them there.
+
 ## Inputs
 
 - The draft: text, first comment, mentions, hashtags, media list, format, target account and network, planned time.
@@ -21,7 +23,7 @@ Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Cod
 
 ## The grid
 
-Go through [references/grid.md](references/grid.md) for every variant. Each line gets one of: **pass**, **fix** (with the corrected wording), **ask** (only the person can decide), **not checked** (and why).
+Go through [references/grid.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-checking-posts/references/grid.md) for every variant. Each line gets one of: **pass**, **fix** (with the corrected wording), **ask** (only the person can decide), **not checked** (and why).
 
 The blocking lines: forbidden topic, a fact that cannot be traced to a source, a mandatory mention missing from `policy.guidance`, wrong language, over the network's length limit. A draft with a blocking line is not ready.
 

@@ -2,7 +2,7 @@
 name: kom360-weekly-review
 description: Writes a Kom360 weekly review from statistics, the journal and pillar shares, with sources. Read only. Use for a weekly report, a performance review, or what worked this week.
 license: MIT
-compatibility: Needs the Kom360 MCP server and a k360_ key with the read right; the full review uses the Kom360 REST API (api.kom360.com), so a shell with curl, as in Claude Code.
+compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the read right; the full review uses the Kom360 REST API (api.kom360.com), which takes a k360_ key only, and a shell with curl, as in Claude Code.
 metadata:
   version: "0.1.0"
   homepage: "https://kom360.com"
@@ -14,9 +14,11 @@ A factual review of the last ISO week (Monday to Sunday, in the account's time z
 
 Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Code: `mcp__kom360__tool_name`).
 
+Reference files are linked by their raw GitHub address: if your skill loader copied only this SKILL.md, read them there.
+
 ## Where the numbers come from
 
-The MCP tools serve the work of the day; the history is on the REST API, readable with the same key (right `read`). Routes and fields: [references/rest-reads.md](references/rest-reads.md).
+The MCP tools serve the work of the day; the history is on the REST API, readable with an AI instance key `k360_...` (right `read`). An OAuth sign-in opens the MCP only, not the REST API. Routes and fields: [references/rest-reads.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-weekly-review/references/rest-reads.md).
 
 - **With a shell (Claude Code)**: the key in the `KOM360_KEY` environment variable, never printed, never written to a file in a repository. Use the REST reads.
 - **Without a shell (claude.ai)**: only `Kom360:get_status` (today's jobs, incidents, pauses) and `Kom360:get_brief` on an open job (strategy, validated learnings). Say plainly that the weekly figures are not reachable from here, and offer the CSV export of the Kom360 App or a run from Claude Code.
