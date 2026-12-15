@@ -12,12 +12,12 @@ Les consignes des skills sont rédigées en anglais (lu par l'IA) ; elles demand
 
 | Skill | Ce qu'elle fait | Outils Kom360 |
 |---|---|---|
-| [kom360-starting-the-day](skills/kom360-starting-the-day/SKILL.md) | Ouvre une séance de travail et dit ce qui est à faire aujourd'hui. Ne lance rien. | `get_status`, `get_onboarding`, `declare_instance`, `get_tasks_due`, `get_revision_requests`, `get_publications_due` |
-| [kom360-drafting-posts](skills/kom360-drafting-posts/SKILL.md) | Rédige une variante par réseau selon la stratégie, la voix et les règles du compte, puis la soumet à validation. | `get_tasks_due`, `start_job`, `get_brief`, `submit_post`, `request_media_preview_upload`, `confirm_media_preview`, `finish_job` |
-| [kom360-checking-posts](skills/kom360-checking-posts/SKILL.md) | Grille de 24 points avant soumission : sujets interdits, règles du compte, faits vérifiables, langue, longueur, voix, droits des médias, horaire. | `get_brief` |
-| [kom360-running-engagement](skills/kom360-running-engagement/SKILL.md) | Passage d'engagement prudent : réserver chaque geste, respecter plafonds et refus, inscrire chaque issue. | `get_tasks_due`, `start_job`, `get_brief`, `reserve_action`, `record_action`, `propose_target`, `submit_finding`, `record_audience`, `record_post_metrics`, `report_incident`, `finish_job` |
-| [kom360-revising-and-publishing](skills/kom360-revising-and-publishing/SKILL.md) | Répond aux mémos de correction, publie seulement ce que Kom360 donne comme dû, inscrit chaque publication. | `get_revision_requests`, `submit_post_revision`, `request_media_preview_upload`, `confirm_media_preview`, `get_publications_due`, `record_publication`, `report_incident` |
-| [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | Bilan hebdomadaire sourcé à partir des statistiques, du journal et des parts par pilier. Lecture seule. | `get_status`, `get_brief`, et les lectures REST de Kom360 (`/stats`, `/jobs`, `/actions`, `/strategy`) |
+| [kom360-starting-the-day](skills/kom360-starting-the-day/SKILL.md) | Ouvre une séance de travail et dit ce qui est à faire aujourd'hui. Ne lance rien. | `get_status`, `get_onboarding`, `declare_instance`, `get_context`, `report_ai_quota`, `get_tasks_due`, `get_revision_requests`, `get_publications_due` |
+| [kom360-drafting-posts](skills/kom360-drafting-posts/SKILL.md) | Propose des idées légères, puis rédige une variante par réseau selon la stratégie, la charte et les règles du compte, et la soumet à validation. | `get_context`, `get_inspiration_sources`, `record_source_check`, `propose_post_idea`, `get_tasks_due`, `start_job`, `get_brief`, `submit_post`, `request_media_preview_upload`, `confirm_media_preview`, `finish_job` |
+| [kom360-checking-posts](skills/kom360-checking-posts/SKILL.md) | Grille de 24 points avant soumission : sujets interdits, règles du compte, faits vérifiables, langue, longueur, voix, droits des médias, horaire. | `get_brief`, `get_context` |
+| [kom360-running-engagement](skills/kom360-running-engagement/SKILL.md) | Passage d'engagement prudent : réserver chaque geste, respecter plafonds et refus, inscrire chaque issue. | `report_ai_quota`, `get_tasks_due`, `start_job`, `get_brief`, `reserve_action`, `record_action`, `propose_target`, `submit_finding`, `record_audience`, `record_post_metrics`, `report_incident`, `finish_job` |
+| [kom360-revising-and-publishing](skills/kom360-revising-and-publishing/SKILL.md) | Répond aux mémos de correction, publie seulement ce que Kom360 donne comme dû, inscrit chaque publication. | `report_ai_quota`, `get_revision_requests`, `submit_post_revision`, `propose_post_idea`, `request_media_preview_upload`, `confirm_media_preview`, `get_publications_due`, `record_publication`, `report_incident` |
+| [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | Bilan hebdomadaire sourcé à partir des statistiques, du journal et des parts par pilier. Lecture seule. | `get_status`, `get_context`, et les lectures REST de Kom360 (`/stats`, `/jobs`, `/actions`, `/strategy`) |
 | [kom360-proposing-changes](skills/kom360-proposing-changes/SKILL.md) | Transforme des faits répétés en propositions (règle, bloc de stratégie, apprentissage, tâche, cible) qu'une personne accepte ou écarte. | `propose_rule`, `propose_strategy_change`, `propose_learning`, `propose_task`, `propose_target`, `get_brief` |
 
 Chaque skill porte les mêmes garde-fous ([shared/guardrails.md](shared/guardrails.md)) : accepter les refus, s'arrêter sur les pauses d'urgence et sur `billing.read_only`, pas de réponse du serveur = pas de geste, ne jamais inventer un identifiant, parler la langue de la personne et écrire dans celle du compte.
@@ -93,9 +93,15 @@ python3 scripts/check_skills.py         # contrôles du pack
 python3 scripts/check_skills.py --fix   # recopie aussi les garde-fous communs dans chaque SKILL.md
 ```
 
-Le script contrôle l'en-tête (clés permises, `name` égal au nom du dossier, minuscules et tirets, pas de mot réservé, `description` non vide, sans chevrons, 200 caractères au plus), la taille de chaque `SKILL.md`, les liens et ancres, les références à un seul niveau, une table des matières dans les références longues, les noms des 26 outils Kom360, le bloc commun de garde-fous et l'absence de tiret cadratin. Pour Nod, il vérifie aussi que chaque `SKILL.md` reste sous 20 000 caractères, ne contient aucun bloc de code shell et lie les fichiers du dépôt par leur adresse brute (contrôlée sur le fichier local et ses ancres).
+Le script contrôle l'en-tête (clés permises, `name` égal au nom du dossier, minuscules et tirets, pas de mot réservé, `description` non vide, sans chevrons, 200 caractères au plus), la taille de chaque `SKILL.md`, les liens et ancres, les références à un seul niveau, une table des matières dans les références longues, les noms des outils Kom360, le bloc commun de garde-fous et l'absence de tiret cadratin. Pour Nod, il vérifie aussi que chaque `SKILL.md` reste sous 20 000 caractères, ne contient aucun bloc de code shell et lie les fichiers du dépôt par leur adresse brute (contrôlée sur le fichier local et ses ancres).
 
 La limite de 200 caractères de la description est plus stricte que la spécification Agent Skills (1 024) : l'article d'aide de claude.ai sur les skills personnalisées annonce 200, le pack s'y tient.
+
+Un second script, `python3 scripts/check_tool_names.py`, vérifie que chaque outil MCP de Kom360 cité dans le pack (écrit `Kom360:nom_outil`, en appel `nom_outil(`, ou entre accents graves avec le verbe d'un vrai outil) existe, et que chaque `SKILL.md` cite la version courante du guide dans `metadata.kom360-guide`. La référence est `scripts/mcp-tools.json` (31 outils, guide `2027-01-09.1`), tiré de l'API de Kom360, que la CI ne peut pas joindre. Quand le serveur MCP de Kom360 change, le régénérer depuis une copie locale de `kom360-api` :
+
+```
+python3 scripts/gen_mcp_tools.py /chemin/vers/kom360-api
+```
 
 Validateurs officiels utilisés aussi : `quick_validate.py` de [anthropics/skills](https://github.com/anthropics/skills) (skill-creator) et `agentskills validate` du paquet `skills-ref` ([agentskills.io](https://agentskills.io/specification)).
 
@@ -105,7 +111,8 @@ Validateurs officiels utilisés aussi : `quick_validate.py` de [anthropics/skill
 - Documentation de la plateforme Claude, Agent Skills, vue d'ensemble et bonnes pratiques : https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Skills de Claude Code : https://code.claude.com/docs/en/skills
 - Aide de claude.ai : https://support.claude.com/en/articles/12512180-using-skills-in-claude et https://support.claude.com/en/articles/12512198-creating-custom-skills
-- Serveur MCP de Kom360 : `get_onboarding` rend le guide en vigueur. S'il diffère d'une skill, le guide l'emporte.
+- Serveur MCP de Kom360 : `get_onboarding` rend le guide en vigueur. S'il diffère d'une skill, le guide l'emporte. Les skills suivent le guide `2027-01-09.1`.
+- Retours du terrain d'un pilote : [references/terrain-correspondance.md](references/terrain-correspondance.md) dit, pour chaque leçon, quelle skill l'a reprise ou pourquoi elle reste au réglage du poste.
 
 ## Licence
 

@@ -4,7 +4,8 @@ description: Writes a Kom360 weekly review from statistics, the journal and pill
 license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the read right; the full review uses the Kom360 REST API (api.kom360.com), which takes a k360_ key only, and a shell with curl, as in Claude Code.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
+  kom360-guide: "2027-01-09.1"
   homepage: "https://kom360.com"
 ---
 
@@ -21,11 +22,11 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
 The MCP tools serve the work of the day; the history is on the REST API, readable with an AI instance key `k360_...` (right `read`). An OAuth sign-in opens the MCP only, not the REST API. Routes and fields: [references/rest-reads.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-weekly-review/references/rest-reads.md).
 
 - **With a shell (Claude Code)**: the key in the `KOM360_KEY` environment variable, never printed, never written to a file in a repository. Use the REST reads.
-- **Without a shell (claude.ai)**: only `Kom360:get_status` (today's jobs, incidents, pauses) and `Kom360:get_brief` on an open job (strategy, validated learnings). Say plainly that the weekly figures are not reachable from here, and offer the CSV export of the Kom360 App or a run from Claude Code.
+- **Without a shell (claude.ai)**: only `Kom360:get_status` (today's jobs, incidents, pauses) and `Kom360:get_context` (right `read`, no job: strategy with its pillars and validated learnings, charter, publish slots). Say plainly that the weekly figures are not reachable from here, and offer the CSV export of the Kom360 App or a run from Claude Code.
 
 ## Steps
 
-1. `Kom360:get_status`: organisation id, accounts, open incidents, active pauses, `read_only`.
+1. `Kom360:get_status`: organisation id, accounts, open incidents, active pauses, `read_only`. Then `Kom360:get_context`: the strategy the week is measured against (pillars and target shares, network goals, validated learnings).
 2. Compute the period bounds (`from` inclusive, `to` exclusive) from the calendar, never by hand-typing dates; say which week it is.
 3. Read, per account (REST, see the reference):
    - gestures done against followers gained and replies received: `stats/gestures-audience?interval=week`;

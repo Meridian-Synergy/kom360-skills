@@ -4,7 +4,8 @@ description: Opens a Kom360 work session. Reads status, due tasks, revisions and
 license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
+  kom360-guide: "2027-01-09.1"
   homepage: "https://kom360.com"
 ---
 
@@ -19,21 +20,34 @@ Tools come from the Kom360 MCP server. They are written `Kom360:tool_name`; in C
 1. **Status.** Call `Kom360:get_status`. Keep:
    - `runner.key_rights` (which of `read`, `gestures`, `posts` this key has; skip any step below that needs a missing right and say so);
    - `runner.declared_by_agent_at`: if empty, this instance never introduced itself. Call `Kom360:get_onboarding` and follow its `next_step` (`Kom360:declare_instance`, then `Kom360:get_onboarding` again) before anything else;
+   - `runner.activity_scope`: `observation` (the default for an instance hosted in the cloud) means gestures, publication runs and `Kom360:get_publications_due` are refused with `observation_only`; readings, audits, post and idea proposals stay open. Only an owner switches the instance to full mode in the Kom360 App: never ask for it to get past a refusal;
+   - `instance.timer`: the timer this instance declared (`Kom360:declare_instance` with `timer_minutes`) and whether it went silent;
    - `active_pauses`, `open_incidents`, `accounts` (state, phase), `jobs_today`, `maintenance`, `guide`;
    - `read_only` and `read_only_reason`, if present.
 2. **Guide.** If `guide.outdated` is true, call `Kom360:get_onboarding` and read what changed.
-3. **What is due.** Call `Kom360:get_tasks_due` (right `gestures`). It also records missed occurrences on the server; that is expected. Keep `due` (with `occurrence.deadline` and `late`), `blocked` (with `reason`, `next_window_start`, `pause`), `upcoming`, `counts.metrics_due`.
-4. **Post loop** (right `posts` only):
+3. **Context.** Call `Kom360:get_context` (right `read`, allowed in observation, no job needed): accounts and their rules, editorial strategy, post charter, pillars, publish slots, exclusions, targets (`account` for one account, `targets_limit` and `targets_offset` to page the targets). It is the memory the other skills read before acting.
+4. **AI quota.** If your host really shows your usage level (status line, rate limit headers or events), report it with `Kom360:report_ai_quota` (`windows` with `used_percent` and `resets_at`, `source`). Without a reliable figure, report nothing. An answer with `next_step: "wait_until"` or a refusal `ai_quota` means this instance waits until `resume_at`: plan nothing before that time.
+5. **What is due.** Call `Kom360:get_tasks_due` (right `gestures`). It also records missed occurrences on the server; that is expected. Keep `due` (with `occurrence.deadline` and `late`), `blocked` (with `reason`, `next_window_start`, `pause`; reasons include `ai_quota` and `observation_only`), `upcoming`, `ideas_to_produce`, `ideas_to_rework`, `sources_due`, `counts.metrics_due` and `next_step`. A task with several runs a day (`params.per_day`) comes back once per occurrence: nothing to compute on your side.
+6. **Post loop** (right `posts` only):
    - `Kom360:get_revision_requests`: variants sent back with a memo;
    - `Kom360:get_publications_due`: the `due` list, and what must wait or is blocked, with the reason.
-5. **Write the plan** in the person's language, in this order, and only with facts the tools returned:
+7. **Write the plan** in the person's language, in this order, and only with facts the tools returned:
    1. Stops first: read-only space, emergency pauses, open incidents, open circuit breakers, maintenance. If any applies to everything, say so and end the plan there.
    2. Tasks due now, earliest deadline first, late ones flagged (task title, type, account, execution mode `assisted` or `autonomous`).
    3. Revisions to answer (count, highest priority first).
    4. Publications due now, and those waiting for an approval.
-   5. Statistics readings due (`counts.metrics_due`).
-   6. Blocked tasks with their reason and next window; upcoming tasks.
-6. **Ask** which item to start. Point to the matching skill: `kom360-running-engagement` for an engagement, scouting or reading task, `kom360-drafting-posts` for a post proposal, `kom360-revising-and-publishing` for revisions and publications, `kom360-weekly-review` for a review.
+   5. Ideas: retained ideas to produce (`ideas_to_produce`, with `produce_by`), ideas sent back or handed over by a person (`ideas_to_rework`), sources to read (`sources_due`).
+   6. Statistics readings due (`counts.metrics_due`).
+   7. Blocked tasks with their reason and next window; upcoming tasks.
+8. **Ask** which item to start. Point to the matching skill: `kom360-running-engagement` for an engagement, replies, scouting or reading task, `kom360-drafting-posts` for a post proposal or ideas, `kom360-revising-and-publishing` for revisions and publications, `kom360-weekly-review` for a review.
+
+## When there is nothing to do
+
+If `due`, `ideas_to_produce`, `ideas_to_rework` and `sources_due` are all empty, there is no work: say so and stop. A timer that asks `Kom360:get_tasks_due` only needs a plain HTTP call and should wake the AI only when one of these lists is not empty (G6, terrain: RX-019). Recurring work lives in Kom360 tasks, visible in the App, not in a local schedule; propose a missing one with `kom360-proposing-changes` (terrain: RX-034).
+
+## Before a network is connected
+
+Check with the person, once per account, before any job: rules set (otherwise every call answers `no_policy`), the account's phase and execution mode, the target approval rule (without it, an unknown target is refused), and the schedule windows (G7, terrain: RX-016, RX-021, RX-025). List what is missing in the plan; do not work around it.
 
 ## Plan template
 
@@ -42,7 +56,9 @@ Kom360, <organisation>, <date and time, time zone>
 Stops: <none | what and since when>
 Due now (<n>):
 - <deadline> <task title> (<type>, <account>, <mode>) <late?>
+Mode: <full | observation> · AI quota: <level, or not reported, or waiting until <time>>
 Revisions: <n> · Publications due: <n> (waiting for approval: <n>)
+Ideas: to produce <n> · to rework <n> · sources to read <n>
 Readings due: <n>
 Blocked: <task> (<reason>, next window <time>)
 Upcoming: <task> at <time>

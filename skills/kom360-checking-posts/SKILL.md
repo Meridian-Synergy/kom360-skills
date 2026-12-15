@@ -4,7 +4,8 @@ description: Checks a draft post against the Kom360 strategy and account rules b
 license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), for the strategy and rules; works on pasted text otherwise.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
+  kom360-guide: "2027-01-09.1"
   homepage: "https://kom360.com"
 ---
 
@@ -19,17 +20,17 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
 ## Inputs
 
 - The draft: text, first comment, mentions, hashtags, media list, format, target account and network, planned time.
-- The context, from `Kom360:get_brief` on an open job of that account: `strategy` (line, pillars, voice, audiences, forbidden topics, network goals, calendar, validated learnings), `policy.guidance` (the account's written rules), `account.languages`, `network_note` (what is known about the network's interface). Without a job, use what the person gives and mark the context items as "not read from Kom360".
+- The context, from `Kom360:get_brief` on an open job of that account: `strategy` (line, pillars, voice, audiences, forbidden topics, network goals, calendar, validated learnings, `charter`), `policy.guidance` (the account's written rules), `account.languages`, `network_note` (what is known about the network's interface). Without a job, `Kom360:get_context` with `account` gives the strategy, the charter, the publish slots and the account's rules (right `read`). Without either, use what the person gives and mark the context items as "not read from Kom360".
 
 ## The grid
 
 Go through [references/grid.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-checking-posts/references/grid.md) for every variant. Each line gets one of: **pass**, **fix** (with the corrected wording), **ask** (only the person can decide), **not checked** (and why).
 
-The blocking lines: forbidden topic, a fact that cannot be traced to a source, a mandatory mention missing from `policy.guidance`, wrong language, over the network's length limit. A draft with a blocking line is not ready.
+The blocking lines: forbidden topic, a fact that cannot be traced to a source, a mandatory mention missing from `policy.guidance`, wrong language, over the network's length limit, a format the network cannot publish as is (the server refuses it with `format_unsupported`). A draft with a blocking line is not ready.
 
 ## Length limits
 
-Kom360 does not store the networks' character limits and they change. Take the limit from, in order: `network_note`, the account's `policy.guidance`, the counter shown by the network's own composer, the network's official help page. If none is available, write "length: not checked" rather than a remembered number.
+Kom360 stores only a few format limits, the ones it refuses with `format_unsupported` (for example a LinkedIn text over 3,000 characters); the others change. Take the limit from, in order: a `format_unsupported` refusal, `network_note`, the account's `policy.guidance`, the counter shown by the network's own composer, the network's official help page. If none is available, write "length: not checked" rather than a remembered number.
 
 ## Output
 
