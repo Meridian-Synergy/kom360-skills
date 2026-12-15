@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the gestures right, and a browser session the person opened.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-09.1"
+  kom360-guide: "2027-01-10.1"
   homepage: "https://kom360.com"
 ---
 
@@ -56,9 +56,10 @@ Close every browser tab you opened for this run (your agent's tab group disappea
 
 ## Incident or not
 
-`Kom360:report_incident` pauses the account or the whole instance, readings included, until a person lifts it: keep it for what it is meant for. Details: [references/refusals.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-running-engagement/references/refusals.md#incident-or-not).
+`Kom360:report_incident(type, detail, account, severity?)` has two levels. A **blocking** incident stops only what it is about: the account's circuit breaker opens, or your instance is paused (readings included) until a person lifts it; close the job with `Kom360:finish_job`. A **warning** (`non_blocking`) stops nothing: note it and carry on with what you can, without blindly redoing what failed. The people are told by email in both cases. Details: [references/refusals.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-running-engagement/references/refusals.md#incident-or-not).
 
-- **Yes**: captcha, identity check, login prompt or logout, locked account, a warning or "action blocked" from the network, a comment refused or hidden, keystrokes sent to the wrong place (`input_misdirected`), a window or dialog unavailable (`ui_unavailable`). Then `Kom360:finish_job` and stop.
+- **Blocking** (default): captcha, identity check, login prompt or logout, locked account, a warning or "action blocked" from the network, a comment refused or hidden, keystrokes sent to the wrong place (`input_misdirected`), an AI tool that refuses to act (`tool_blocked`). Then `Kom360:finish_job` and stop.
+- **Warning** (default): a window or the file dialog unavailable (`ui_unavailable`), stopped at the time limit (`timeout`), a publication that failed (`publish_failed`). Go on with the rest of the job (terrain: RX-032). You may raise a warning to `severity: "blocking"` (for instance a window that never opens again), never lower a blocking type (`severity_too_low`).
 - **No**: a Kom360 refusal (note the code), no answer from Kom360 (no gesture), a format the network refuses: that is a content problem, answered by `failed` and a revision (terrain: RX-032).
 
 ## Comment style

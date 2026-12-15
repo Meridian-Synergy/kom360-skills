@@ -64,16 +64,18 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 
 ## Incident or not
 
-`Kom360:report_incident` opens the account's circuit breaker (account types) or pauses the whole instance, readings included (machine types), until a person lifts it. Every other task and publication of the day then waits (terrain: RX-032).
+`Kom360:report_incident` has two levels (`severity`, guide `2027-01-10.1`). **Blocking** stops only what it is about: the account's circuit breaker opens (account types), or the instance is paused, readings included (machine types), until a person lifts it. **Warning** (`non_blocking`) stops nothing: the job and the day go on. Each type has a default level; you may raise a warning to `blocking`, never lower a blocking type (refusal `severity_too_low`). The people are told by email: at once for a blocking incident, grouped every two hours for warnings.
 
-| Situation | `report_incident`? | Then |
-|---|---|---|
-| Captcha, identity check | yes, `captcha` | `Kom360:finish_job` (or `Kom360:record_publication` `failed`), stop |
-| Login prompt, logout | yes, `login` | same; a person signs in again |
-| Locked account | yes, `account_locked` | same |
-| Warning or "action blocked" from the network, comment refused or hidden | yes, `warning` | same |
-| Keystrokes sent to the wrong place | yes, `input_misdirected` | same |
-| A window or the file dialog unavailable, stopped at the time limit | yes, `ui_unavailable` or `timeout` (the guide's machine types) | same |
+| Situation | `report_incident`? | Level (default) | Then |
+|---|---|---|---|
+| Captcha, identity check | yes, `captcha` | blocking | `Kom360:finish_job` (or `Kom360:record_publication` `failed`), stop |
+| Login prompt, logout | yes, `login` | blocking | same; a person signs in again |
+| Locked account | yes, `account_locked` | blocking | same |
+| Warning or "action blocked" from the network, comment refused or hidden | yes, `warning` | blocking | same |
+| Keystrokes sent to the wrong place | yes, `input_misdirected` | blocking | same |
+| The AI tool refuses to act | yes, `tool_blocked` | blocking | same |
+| A window or the file dialog unavailable | yes, `ui_unavailable` | warning | carry on with what you can; raise to blocking if nothing works any more (terrain: RX-032) |
+| Stopped at the time limit | yes, `timeout` | warning | the next run picks up |
 | A format the network refuses | no | `Kom360:record_publication` `failed` with the reason, then a revision |
 | A Kom360 refusal (cap, schedule, pause...) | no | note the code, no gesture |
 | No answer from Kom360 | no | no gesture, say so in the summary |

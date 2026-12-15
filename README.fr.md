@@ -97,7 +97,7 @@ Le script contrôle l'en-tête (clés permises, `name` égal au nom du dossier, 
 
 La limite de 200 caractères de la description est plus stricte que la spécification Agent Skills (1 024) : l'article d'aide de claude.ai sur les skills personnalisées annonce 200, le pack s'y tient.
 
-Un second script, `python3 scripts/check_tool_names.py`, vérifie que chaque outil MCP de Kom360 cité dans le pack (écrit `Kom360:nom_outil`, en appel `nom_outil(`, ou entre accents graves avec le verbe d'un vrai outil) existe, et que chaque `SKILL.md` cite la version courante du guide dans `metadata.kom360-guide`. La référence est `scripts/mcp-tools.json` (31 outils, guide `2027-01-09.1`), tiré de l'API de Kom360, que la CI ne peut pas joindre. Quand le serveur MCP de Kom360 change, le régénérer depuis une copie locale de `kom360-api` :
+Un second script, `python3 scripts/check_tool_names.py`, vérifie que chaque outil MCP de Kom360 cité dans le pack (écrit `Kom360:nom_outil`, en appel `nom_outil(`, ou entre accents graves avec le verbe d'un vrai outil) existe, et que chaque `SKILL.md` cite la version courante du guide dans `metadata.kom360-guide`. La référence est `scripts/mcp-tools.json` (31 outils, guide `2027-01-10.1`), tiré de l'API de Kom360, que la CI ne peut pas joindre. Quand le serveur MCP de Kom360 change, le régénérer depuis une copie locale de `kom360-api` :
 
 ```
 python3 scripts/gen_mcp_tools.py /chemin/vers/kom360-api
@@ -111,7 +111,7 @@ Validateurs officiels utilisés aussi : `quick_validate.py` de [anthropics/skill
 - Documentation de la plateforme Claude, Agent Skills, vue d'ensemble et bonnes pratiques : https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Skills de Claude Code : https://code.claude.com/docs/en/skills
 - Aide de claude.ai : https://support.claude.com/en/articles/12512180-using-skills-in-claude et https://support.claude.com/en/articles/12512198-creating-custom-skills
-- Serveur MCP de Kom360 : `get_onboarding` rend le guide en vigueur. S'il diffère d'une skill, le guide l'emporte. Les skills suivent le guide `2027-01-09.1`.
+- Serveur MCP de Kom360 : `get_onboarding` rend le guide en vigueur. S'il diffère d'une skill, le guide l'emporte. Les skills suivent le guide `2027-01-10.1`.
 - Retours du terrain d'un pilote : [references/terrain-correspondance.md](references/terrain-correspondance.md) dit, pour chaque leçon, quelle skill l'a reprise ou pourquoi elle reste au réglage du poste.
 
 ## Licence

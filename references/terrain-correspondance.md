@@ -2,7 +2,7 @@
 
 Un pilote a fait tourner des agents IA branchés sur Kom360, dans un navigateur, sur un poste de bureau partagé avec une personne. Chaque panne y est notée dans un registre (RX-001 à RX-042), avec des consignes proposées pour tout agent (G1 à G10). Ce tableau dit, pour chacune, où elle est passée dans ce dépôt, ou pourquoi elle n'y est pas. Les lignes sont résumées en termes génériques : aucun compte, aucune personne, aucun prospect.
 
-Mis à jour le 15/12/2026, skills alignées sur le guide Kom360 `2027-01-09.1`.
+Mis à jour le 15/12/2026, skills alignées sur le guide Kom360 `2027-01-10.1`.
 
 ## Contents
 - La règle de tri
@@ -85,6 +85,6 @@ Trois issues :
 
 Décompte : RX repris 24, laissés au terrain 16, produit 2 ; G repris 7, laissés au terrain 3.
 
-## Écart avec le guide
+## Écart avec le guide (réglé)
 
-Le terrain (RX-032) demande de ne pas déclarer d'incident quand la fenêtre de fichiers ne s'ouvre pas, parce que l'incident met l'instance en pause pour la journée. Le guide `2027-01-09.1` demande au contraire `report_incident` `ui_unavailable` dans ce cas. Les skills suivent le guide ; le point est à trancher dans Kom360.
+Le terrain (RX-032) demandait de ne pas déclarer d'incident quand la fenêtre de fichiers ne s'ouvre pas, parce que l'incident mettait l'instance en pause pour la journée. Le guide `2027-01-09.1` demandait `report_incident` `ui_unavailable`. Kom360 l'a réglé avec les niveaux d'incident (guide `2027-01-10.1`) : `ui_unavailable` et `timeout` sont des avertissements par défaut, qui n'arrêtent rien et préviennent les personnes par e-mail. Les skills suivent le guide.
