@@ -1,7 +1,7 @@
 {
   "source": "kom360-api, src/mcp/tools.ts (TOOL_NAMES) and src/mcp/onboarding.ts (GUIDE_VERSION)",
   "regenerate": "python3 scripts/gen_mcp_tools.py /path/to/kom360-api",
-  "guide_version": "2027-01-18.1",
+  "guide_version": "2027-01-19.1",
   "tools": [
     "confirm_media_preview",
     "declare_instance",
@@ -15,6 +15,7 @@
     "get_revision_requests",
     "get_status",
     "get_tasks_due",
+    "pin_post",
     "propose_learning",
     "propose_post_idea",
     "propose_rule",

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), for the strategy and rules; works on pasted text otherwise.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-18.1"
+  kom360-guide: "2027-01-19.1"
   homepage: "https://kom360.com"
 ---
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the gestures right, and a browser session the person opened.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-18.1"
+  kom360-guide: "2027-01-19.1"
   homepage: "https://kom360.com"
 ---
 
@@ -67,7 +67,7 @@ Greet a new follower of our account **once, in public**: a like and a short comm
 
 - A new account worth following later: `Kom360:propose_target` (a person approves it; report the `readable_id` the server returns). People validate proposals from a list, one line each: give a `reason` they can judge without opening the profile (what the account posts, its language, its link with our niche).
 - A post worth a gesture later: `Kom360:submit_finding`.
-- Our own counters, when the task asks: `Kom360:record_audience` (`measured`, `rounded` when the network shows "1.2k", `not_measured` with no counter when unreadable), with the followers you saw (`followers_seen`, see Welcoming a new follower). Post statistics due: `Kom360:record_post_metrics` per `metrics_due` item. A gap stays a gap: never write a zero you did not read.
+- Our own counters, when the task asks: `Kom360:record_audience` (`measured`, `rounded` when the network shows "1.2k", `not_measured` with no counter when unreadable), with the followers you saw (`followers_seen`, see Welcoming a new follower) and the posts you see pinned on the profile (`pinned: [{ url }]`, see `kom360-revising-and-publishing`, Part 3). Post statistics due: `Kom360:record_post_metrics` per `metrics_due` item. A gap stays a gap: never write a zero you did not read.
 
 ## 5. Close
 

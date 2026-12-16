@@ -2,7 +2,7 @@
 
 Un pilote a fait tourner des agents IA branchés sur Kom360, dans un navigateur, sur un poste de bureau partagé avec une personne. Chaque panne y est notée dans un registre (RX-001 à RX-046), avec des consignes proposées pour tout agent (G1 à G10). Ce tableau dit, pour chacune, où elle est passée dans ce dépôt, ou pourquoi elle n'y est pas. Les lignes sont résumées en termes génériques : aucun compte, aucune personne, aucun prospect.
 
-Mis à jour le 16/12/2026, skills alignées sur le guide Kom360 `2027-01-18.1` (accueil des nouveaux abonnés en public, `followers_seen` et `criteria.welcome`, KT-021 lot B ; avant : messages privés : réponse validée seulement, sinon `escalate_message`, KT-021 ; avant : idées en retard, `late: true`, RX-045).
+Mis à jour le 16/12/2026, skills alignées sur le guide Kom360 `2027-01-19.1` (post épinglé : choix de l'owner, sinon le plus de j'aime, `pin_post` avant d'épingler, `record_audience.pinned`, X seulement, KT-021 lot C ; avant : accueil des nouveaux abonnés en public, `followers_seen` et `criteria.welcome`, KT-021 lot B ; avant : messages privés : réponse validée seulement, sinon `escalate_message`, KT-021 ; avant : idées en retard, `late: true`, RX-045).
 
 ## Contents
 - La règle de tri
