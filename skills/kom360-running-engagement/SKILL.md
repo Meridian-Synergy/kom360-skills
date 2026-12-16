@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the gestures right, and a browser session the person opened.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-17.1"
+  kom360-guide: "2027-01-18.1"
   homepage: "https://kom360.com"
 ---
 
@@ -53,11 +53,21 @@ Answer a private message **only if the person wrote to us first**, and **only wi
 - **Hand over, do not answer**, with `Kom360:escalate_message(account, conversation_url, reason, summary, language?)`: no validated answer fits (`not_in_answers`), a sales request such as a quote, a price or a partnership (`commercial`), a sensitive topic (`sensitive`: `get_brief.messages.sensitive_topics`, the fixed base health, dispute, press, personal data, minor, plus what the owner added and the forbidden topics), or a doubt (`ambiguous`). An owner is told at once. The `summary` is in your words, 300 characters at most, without a name, an email address or a phone number (`summary_personal_data`); never paste the message. `get_brief.messages.escalations_open` counts the open ones: do not hand over the same conversation again.
 - Refusals `dm_not_initiated`, `dm_answer_unknown`, `dm_window_closed`: do not send anything; hand the message over instead. `dm_link_not_allowed`: remove the link.
 
+## Welcoming a new follower
+
+Greet a new follower of our account **once, in public**: a like and a short comment on one of THEIR posts. Never a private message (KT-021).
+
+- **Record the followers you see** when you read the audience: `Kom360:record_audience` with `followers_seen: [{ handle, url }]` (100 at most, most recent first). The first reading of an account only primes the list: nobody is welcomed. Afterwards each follower never seen before becomes a proposed target; the answer gives `followers_to_welcome`.
+- **Who to welcome**: `get_brief.welcome.followers_to_welcome` (each with `target`, `handle`, `welcome_until`). A follower stays there 7 days; after that they are given up (`welcome_expired`). A welcome task (`params.welcome: true`) has only `like_post` and `comment`.
+- **Pick a post** of theirs, less than 14 days old (`get_brief.welcome.post_max_age_hours`), about our subject. Reserve each gesture with `criteria.welcome: true` and the post's criteria: `language`, `keywords` (what the post is about), `competitor`. The post must pass the account's approval rule; if it does not (`target_not_approved`), look for another of their posts, or leave them. Never welcome on an off-topic post.
+- **The comment is the welcome**: once recorded `done`, the answer says `follower_welcomed: true` and a second welcome is refused (`already_welcomed`). The like alone does not welcome. Afterwards the follower is an ordinary target: gestures without `criteria.welcome`.
+- `welcome_not_follower`: this target is not a new follower of this account (or was already there at the first reading). Do not insist.
+
 ## 4. Along the way
 
 - A new account worth following later: `Kom360:propose_target` (a person approves it; report the `readable_id` the server returns). People validate proposals from a list, one line each: give a `reason` they can judge without opening the profile (what the account posts, its language, its link with our niche).
 - A post worth a gesture later: `Kom360:submit_finding`.
-- Our own counters, when the task asks: `Kom360:record_audience` (`measured`, `rounded` when the network shows "1.2k", `not_measured` with no counter when unreadable). Post statistics due: `Kom360:record_post_metrics` per `metrics_due` item. A gap stays a gap: never write a zero you did not read.
+- Our own counters, when the task asks: `Kom360:record_audience` (`measured`, `rounded` when the network shows "1.2k", `not_measured` with no counter when unreadable), with the followers you saw (`followers_seen`, see Welcoming a new follower). Post statistics due: `Kom360:record_post_metrics` per `metrics_due` item. A gap stays a gap: never write a zero you did not read.
 
 ## 5. Close
 
@@ -73,7 +83,7 @@ Close every browser tab you opened for this run (your agent's tab group disappea
 
 ## Comment style
 
-Short and specific (2 to 6 words that show the post was read), positive, in the account's language, never the same formula twice in the day; long texts read as machine-written (G9, terrain: RX-003). A one-word comment ("Bravo!") very rarely. Nothing that touches a forbidden topic. No private message unless the person started the conversation, and then only a validated answer (see Private messages).
+Short and specific (2 to 6 words that show the post was read), positive, in the account's language, never the same formula twice in the day; long texts read as machine-written (G9, terrain: RX-003). A one-word comment ("Bravo!") very rarely. Nothing that touches a forbidden topic. No private message unless the person started the conversation, and then only a validated answer (see Private messages). A new follower is welcomed in public, never by private message.
 
 ## Shared machine rules (from the Kom360 guide)
 
