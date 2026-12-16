@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the gestures right, and a browser session the person opened.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-16.1"
+  kom360-guide: "2027-01-17.1"
   homepage: "https://kom360.com"
 ---
 
@@ -21,7 +21,7 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
 
 - AI quota first: at the start of every run, if your host really shows your usage level, `Kom360:report_ai_quota` (`windows`, `source`); without a reliable figure, report nothing. A refusal `ai_quota` or `next_step: "wait_until"`: start nothing before `resume_at`.
 - From a task: `Kom360:get_tasks_due`, then `Kom360:start_job` with the `task_id` of a `due` item. Never force a `blocked` one. A task with several runs a day (`params.per_day`) gives one occurrence per run; several runs of the same type can follow one another in a window: after `Kom360:finish_job`, a new `Kom360:start_job` opens the next one (terrain: RX-022).
-- Without a task: `Kom360:start_job` with `type` (`engagement`, `scouting`, `replies`, `publish`, `audit`, `fast_watch`) and `account`. A `replies` job answers the comments and messages our account received.
+- Without a task: `Kom360:start_job` with `type` (`engagement`, `scouting`, `replies`, `publish`, `audit`, `fast_watch`) and `account`. A `replies` job answers the comments and private messages our account received (`params.gestures`: `reply`, `dm_reply`).
 - Always pass `open_sessions`: check in the browser that the session is really open, then declare those networks. It is the declaration Kom360 waits for, not a way around a refusal; without it, every gesture is refused `runner_without_session` (terrain: RX-044).
 - A refusal here (`runner_busy`: another job of this instance is still open; `outside_schedule`, `no_policy`, `already_done`, `ai_quota`, `observation_only`, a pause...) ends the skill cleanly: report it, it is not an error. `observation_only` means this instance is in observation (`get_status.runner.activity_scope`): only an owner changes that in the App, never ask for it to get past the refusal.
 
@@ -44,6 +44,15 @@ For a task, `task` carries the gesture instructions: the targeted gestures (`par
 5. **Record**: `Kom360:record_action` with the `token`, `status` (`done`, `skipped`, `failed`, or `failed_silent` when the gesture looked done but is not visible), `evidence` (what was seen after the click) and the `text` actually posted. Two `failed_silent` the same day open the account's circuit breaker. Kom360 is the journal: record every outcome, failures included, and never let a failed journal call lose a gesture: replay `Kom360:record_action` later with the same token (terrain: RX-004, RX-013).
 6. **Respect the gap** set by the organisation in `gap_seconds` before the next gesture.
 
+## Private messages: answer or hand over
+
+Answer a private message **only if the person wrote to us first**, and **only with a validated answer** (`get_brief.messages.answers`, written by an owner). Never write first to anyone, not even a new follower (KT-021).
+
+- **Answer**: `Kom360:reserve_action` with `gesture: "dm_reply"`, `target` (the person's handle: no approved target needed, they become a proposed target), `conversation_url`, `inbound_at` (time of their LAST message), `answer_key` and `text`. Take the answer up or adapt it briefly, in the person's language, with the answer's own links only. Then act and `Kom360:record_action` as for any gesture. One reply per message received (`already_done`).
+- On Instagram and Facebook the reply must go within 24 hours of their last message (`get_brief.messages.reply_window_hours`; refusal `dm_window_closed`).
+- **Hand over, do not answer**, with `Kom360:escalate_message(account, conversation_url, reason, summary, language?)`: no validated answer fits (`not_in_answers`), a sales request such as a quote, a price or a partnership (`commercial`), a sensitive topic (`sensitive`: `get_brief.messages.sensitive_topics`, the fixed base health, dispute, press, personal data, minor, plus what the owner added and the forbidden topics), or a doubt (`ambiguous`). An owner is told at once. The `summary` is in your words, 300 characters at most, without a name, an email address or a phone number (`summary_personal_data`); never paste the message. `get_brief.messages.escalations_open` counts the open ones: do not hand over the same conversation again.
+- Refusals `dm_not_initiated`, `dm_answer_unknown`, `dm_window_closed`: do not send anything; hand the message over instead. `dm_link_not_allowed`: remove the link.
+
 ## 4. Along the way
 
 - A new account worth following later: `Kom360:propose_target` (a person approves it; report the `readable_id` the server returns). People validate proposals from a list, one line each: give a `reason` they can judge without opening the profile (what the account posts, its language, its link with our niche).
@@ -64,7 +73,7 @@ Close every browser tab you opened for this run (your agent's tab group disappea
 
 ## Comment style
 
-Short and specific (2 to 6 words that show the post was read), positive, in the account's language, never the same formula twice in the day; long texts read as machine-written (G9, terrain: RX-003). A one-word comment ("Bravo!") very rarely. Nothing that touches a forbidden topic. No private messages unless the task is `dm_reply` and the person started the conversation.
+Short and specific (2 to 6 words that show the post was read), positive, in the account's language, never the same formula twice in the day; long texts read as machine-written (G9, terrain: RX-003). A one-word comment ("Bravo!") very rarely. Nothing that touches a forbidden topic. No private message unless the person started the conversation, and then only a validated answer (see Private messages).
 
 ## Shared machine rules (from the Kom360 guide)
 

@@ -46,6 +46,12 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 | `short_text_quota` | daily cap of very short texts reached |
 | `too_soon_posts` | not enough posts by this author since the last gesture |
 | `language_mismatch` | the post's language is not one of the account's languages |
+| `dm_not_initiated` | private reply without `conversation_url` or `inbound_at` (the person must have written first): hand it over with `escalate_message` |
+| `dm_window_closed` | Instagram or Facebook: more than 24 hours since the person's last message: hand it over |
+| `dm_answer_unknown` | `answer_key` is not a validated answer of this account: hand it over |
+| `dm_text_required` | a private reply needs its `text` |
+| `dm_link_not_allowed` | the text holds a link that is not in the validated answer: remove it |
+| `summary_personal_data` | `escalate_message`: the summary holds an email address or a phone number: rewrite it without |
 
 ## Wait for a person
 

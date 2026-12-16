@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the read right; the full review uses the Kom360 REST API (api.kom360.com), which takes a k360_ key only, and a shell with curl, as in Claude Code.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-16.1"
+  kom360-guide: "2027-01-17.1"
   homepage: "https://kom360.com"
 ---
 
