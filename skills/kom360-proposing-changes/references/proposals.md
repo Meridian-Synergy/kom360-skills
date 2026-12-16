@@ -1,6 +1,6 @@
 # Shapes of Kom360 proposals
 
-Source: the Kom360 MCP server and API documentation, guide `2027-01-10.1`, December 2026. If the server refuses a shape, its error (`issues`) is the authority.
+Source: the Kom360 MCP server and API documentation, guide `2027-01-13.1`, December 2026. If the server refuses a shape, its error (`issues`) is the authority.
 
 ## Contents
 - propose_rule

@@ -95,7 +95,7 @@ The script checks the frontmatter (allowed keys, `name` matching its folder, low
 
 The 200-character description limit is stricter than the Agent Skills specification (1,024): the claude.ai help article on custom skills states 200, so the pack keeps to it.
 
-A second script, `python3 scripts/check_tool_names.py`, checks that every Kom360 MCP tool named in the pack (written `Kom360:tool_name`, as a call `tool_name(`, or between backticks with the verb of a real tool) exists, and that every `SKILL.md` cites the current guide version in `metadata.kom360-guide`. The reference is `scripts/mcp-tools.json` (31 tools, guide `2027-01-10.1`), generated from the Kom360 API, which the CI cannot reach. When the Kom360 MCP server changes, regenerate it from a local checkout of `kom360-api`:
+A second script, `python3 scripts/check_tool_names.py`, checks that every Kom360 MCP tool named in the pack (written `Kom360:tool_name`, as a call `tool_name(`, or between backticks with the verb of a real tool) exists, and that every `SKILL.md` cites the current guide version in `metadata.kom360-guide`. The reference is `scripts/mcp-tools.json` (31 tools, guide `2027-01-13.1`), generated from the Kom360 API, which the CI cannot reach. When the Kom360 MCP server changes, regenerate it from a local checkout of `kom360-api`:
 
 ```
 python3 scripts/gen_mcp_tools.py /path/to/kom360-api
@@ -109,7 +109,7 @@ Official validators used too: `quick_validate.py` from [anthropics/skills](https
 - Claude platform docs, Agent Skills overview and best practices: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Claude Code skills: https://code.claude.com/docs/en/skills
 - claude.ai help: https://support.claude.com/en/articles/12512180-using-skills-in-claude and https://support.claude.com/en/articles/12512198-creating-custom-skills
-- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins. The skills follow guide `2027-01-10.1`.
+- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins. The skills follow guide `2027-01-13.1`.
 - Field feedback from a pilot: [references/terrain-correspondance.md](references/terrain-correspondance.md) (in French) says, for each lesson, which skill took it or why it stays with the machine's own setup.
 
 ## License

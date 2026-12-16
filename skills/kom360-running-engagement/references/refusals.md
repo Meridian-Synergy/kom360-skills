@@ -64,7 +64,7 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 
 ## Incident or not
 
-`Kom360:report_incident` has two levels (`severity`, guide `2027-01-10.1`). **Blocking** stops only what it is about: the account's circuit breaker opens (account types), or the instance is paused, readings included (machine types), until a person lifts it. **Warning** (`non_blocking`) stops nothing: the job and the day go on. Each type has a default level; you may raise a warning to `blocking`, never lower a blocking type (refusal `severity_too_low`). The people are told by email: at once for a blocking incident, grouped every two hours for warnings.
+`Kom360:report_incident` has two levels (`severity`, guide `2027-01-13.1`). **Blocking** stops only what it is about: the account's circuit breaker opens (account types), or the instance is paused, readings included (machine types), until a person lifts it. **Warning** (`non_blocking`) stops nothing: the job and the day go on. Each type has a default level; you may raise a warning to `blocking`, never lower a blocking type (refusal `severity_too_low`). The people are told by email: at once for a blocking incident, grouped every two hours for warnings.
 
 | Situation | `report_incident`? | Level (default) | Then |
 |---|---|---|---|

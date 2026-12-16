@@ -1,6 +1,6 @@
 # Kom360 ideas and inspiration sources
 
-Source: the Kom360 MCP server (`kom360-api`, `src/mcp/tools.ts`, `src/services/ideas.ts`) and its guide `2027-01-10.1`, December 2026. The server is the authority: if a field here is refused, trust the error and the latest `Kom360:get_onboarding`.
+Source: the Kom360 MCP server (`kom360-api`, `src/mcp/tools.ts`, `src/services/ideas.ts`) and its guide `2027-01-13.1`, December 2026. The server is the authority: if a field here is refused, trust the error and the latest `Kom360:get_onboarding`.
 
 ## Contents
 - The idea loop
