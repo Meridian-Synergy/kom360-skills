@@ -1,11 +1,11 @@
 ---
 name: kom360-revising-and-publishing
-description: Answers Kom360 revision memos, then publishes only the variants Kom360 lists as due and logs each result. Use when posts were sent back for changes or when publications are due.
+description: Answers Kom360 revision memos, publishes only the variants Kom360 lists as due, logs each result, and pins the planned post. Use when posts were sent back for changes or when publications are due.
 license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right, and a browser session for publishing.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-18.1"
+  kom360-guide: "2027-01-19.1"
   homepage: "https://kom360.com"
 ---
 
@@ -37,7 +37,17 @@ Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Cod
    - `failed` with a factual `detail` and `clicked`: was the network's publish button clicked? When in doubt, `clicked: true`. A failure after the click means the post may be online: the variant is blocked (`publication_uncertain`, `next_step: "wait_for_person_check"`) and nobody retries it, neither you nor a person, until a person confirms in Kom360 that it is not online;
    - a format the network refused: `failed` with `clicked: false` and the reason, then `Kom360:submit_post_revision` with that reason; a person approves again. It is not an incident (terrain: RX-032). `Kom360:report_incident` is for a network that blocked the account (`publish_failed`, captcha, login, warning);
    - `scheduled` with `scheduled_at` if the approved variant was programmed with the network's own scheduler.
-6. A variant with `publish_via: "human_mobile"` never appears here and `record_publication` refuses it (`human_mobile_only`): a person publishes it from a phone.
+6. A due item with `pin_after_publish: true` is the post the owner chose to pin on the profile: once it is published and recorded, pin it (see Part 3).
+7. A variant with `publish_via: "human_mobile"` never appears here and `record_publication` refuses it (`human_mobile_only`): a person publishes it from a phone.
+
+## Part 3: the pinned post
+
+The owner chooses the pinned post of each account in the Kom360 App; without a choice, it is the published post with the most likes (reading at day 7, else the latest), kept 30 days. You never pick another one yourself: the review every 30 days is the owner's.
+
+1. `Kom360:get_tasks_due` lists `pinned_to_apply` (the planned post is published and was not seen pinned at the last reading) and `pinned_to_review` (just tell the person: the owner decides in the App).
+2. Right before pinning: `Kom360:pin_post` with `account`, `gesture: "pin"` and the `variant`. Removing another pinned post to make room: `gesture: "unpin"` with its `url`. Refusals are final: `gesture_not_supported_on_network` (pinning is only allowed where its limit is verified on an official source: X today, 1 post, pinning another replaces it), `network_phase_too_low`, pin_not_planned (not the planned post, or not published yet: pin it right after its publication), `unpin_planned_post`.
+3. In the browser, by the interface only: one click on the network's pin action of that post, then read the profile.
+4. `Kom360:record_audience` with `pinned: [{ url }]`: the posts you now see pinned. Report them at every audience reading too, even on a network where Kom360 refuses pinning: that is the field check that may open it later.
 
 ## After an approval
 
