@@ -19,6 +19,7 @@ Les consignes des skills sont rédigées en anglais (lu par l'IA) ; elles demand
 | [kom360-revising-and-publishing](skills/kom360-revising-and-publishing/SKILL.md) | Répond aux mémos de correction, publie seulement ce que Kom360 donne comme dû, inscrit chaque publication. | `report_ai_quota`, `get_revision_requests`, `submit_post_revision`, `propose_post_idea`, `request_media_preview_upload`, `confirm_media_preview`, `get_publications_due`, `record_publication`, `report_incident` |
 | [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | Bilan hebdomadaire sourcé à partir des statistiques, du journal et des parts par pilier. Lecture seule. | `get_status`, `get_context`, et les lectures REST de Kom360 (`/stats`, `/jobs`, `/actions`, `/strategy`) |
 | [kom360-proposing-changes](skills/kom360-proposing-changes/SKILL.md) | Transforme des faits répétés en propositions (règle, bloc de stratégie, apprentissage, tâche, cible) qu'une personne accepte ou écarte. | `propose_rule`, `propose_strategy_change`, `propose_learning`, `propose_task`, `propose_target`, `get_brief` |
+| [kom360-watching-the-website](skills/kom360-watching-the-website/SKILL.md) | Veille du site : un Lighthouse lancé sur le poste, et les questions suivies posées aux moteurs d'IA pour voir si le site est cité. | `get_tasks_due`, `start_job`, `get_context`, `record_site_audit`, `record_geo_probe`, `propose_geo_question`, `finish_job` |
 
 Chaque skill porte les mêmes garde-fous ([shared/guardrails.md](shared/guardrails.md)) : accepter les refus, s'arrêter sur les pauses d'urgence et sur `billing.read_only`, pas de réponse du serveur = pas de geste, ne jamais inventer un identifiant, parler la langue de la personne et écrire dans celle du compte.
 
@@ -97,7 +98,7 @@ Le script contrôle l'en-tête (clés permises, `name` égal au nom du dossier, 
 
 La limite de 200 caractères de la description est plus stricte que la spécification Agent Skills (1 024) : l'article d'aide de claude.ai sur les skills personnalisées annonce 200, le pack s'y tient.
 
-Un second script, `python3 scripts/check_tool_names.py`, vérifie que chaque outil MCP de Kom360 cité dans le pack (écrit `Kom360:nom_outil`, en appel `nom_outil(`, ou entre accents graves avec le verbe d'un vrai outil) existe, et que chaque `SKILL.md` cite la version courante du guide dans `metadata.kom360-guide`. La référence est `scripts/mcp-tools.json` (33 outils, guide `2027-01-19.1`), tiré de l'API de Kom360, que la CI ne peut pas joindre. Quand le serveur MCP de Kom360 change, le régénérer depuis une copie locale de `kom360-api` :
+Un second script, `python3 scripts/check_tool_names.py`, vérifie que chaque outil MCP de Kom360 cité dans le pack (écrit `Kom360:nom_outil`, en appel `nom_outil(`, ou entre accents graves avec le verbe d'un vrai outil) existe, et que chaque `SKILL.md` cite la version courante du guide dans `metadata.kom360-guide`. La référence est `scripts/mcp-tools.json` (36 outils, guide `2027-01-20.1`), tiré de l'API de Kom360, que la CI ne peut pas joindre. Quand le serveur MCP de Kom360 change, le régénérer depuis une copie locale de `kom360-api` :
 
 ```
 python3 scripts/gen_mcp_tools.py /chemin/vers/kom360-api
@@ -111,7 +112,7 @@ Validateurs officiels utilisés aussi : `quick_validate.py` de [anthropics/skill
 - Documentation de la plateforme Claude, Agent Skills, vue d'ensemble et bonnes pratiques : https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Skills de Claude Code : https://code.claude.com/docs/en/skills
 - Aide de claude.ai : https://support.claude.com/en/articles/12512180-using-skills-in-claude et https://support.claude.com/en/articles/12512198-creating-custom-skills
-- Serveur MCP de Kom360 : `get_onboarding` rend le guide en vigueur. S'il diffère d'une skill, le guide l'emporte. Les skills suivent le guide `2027-01-19.1`.
+- Serveur MCP de Kom360 : `get_onboarding` rend le guide en vigueur. S'il diffère d'une skill, le guide l'emporte. Les skills suivent le guide `2027-01-20.1`.
 - Retours du terrain d'un pilote : [references/terrain-correspondance.md](references/terrain-correspondance.md) dit, pour chaque leçon, quelle skill l'a reprise ou pourquoi elle reste au réglage du poste.
 
 ## Licence

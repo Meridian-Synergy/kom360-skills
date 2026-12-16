@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...).
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-19.1"
+  kom360-guide: "2027-01-20.1"
   homepage: "https://kom360.com"
 ---
 
