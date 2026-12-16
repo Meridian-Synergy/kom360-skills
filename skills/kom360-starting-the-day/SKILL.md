@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...).
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-13.1"
+  kom360-guide: "2027-01-16.1"
   homepage: "https://kom360.com"
 ---
 
@@ -36,7 +36,7 @@ Tools come from the Kom360 MCP server. They are written `Kom360:tool_name`; in C
    2. Tasks due now, earliest deadline first, late ones flagged (task title, type, account, execution mode `assisted` or `autonomous`).
    3. Revisions to answer (count, highest priority first).
    4. Publications due now, and those waiting for an approval.
-   5. Ideas: retained ideas to produce (`ideas_to_produce`, with `produce_by`), ideas sent back or handed over by a person (`ideas_to_rework`), sources to read (`sources_due`).
+   5. Ideas: retained ideas to produce (`ideas_to_produce`, with `produce_by`; `late: true` first), ideas sent back or handed over by a person (`ideas_to_rework`), sources to read (`sources_due`).
    6. Statistics readings due (`counts.metrics_due`).
    7. Blocked tasks with their reason and next window; upcoming tasks.
 8. **Ask** which item to start. Point to the matching skill: `kom360-running-engagement` for an engagement, replies, scouting or reading task, `kom360-drafting-posts` for a post proposal or ideas, `kom360-revising-and-publishing` for revisions and publications, `kom360-weekly-review` for a review.
