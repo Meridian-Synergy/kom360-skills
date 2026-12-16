@@ -2,7 +2,7 @@
 
 Un pilote a fait tourner des agents IA branchés sur Kom360, dans un navigateur, sur un poste de bureau partagé avec une personne. Chaque panne y est notée dans un registre (RX-001 à RX-046), avec des consignes proposées pour tout agent (G1 à G10). Ce tableau dit, pour chacune, où elle est passée dans ce dépôt, ou pourquoi elle n'y est pas. Les lignes sont résumées en termes génériques : aucun compte, aucune personne, aucun prospect.
 
-Mis à jour le 15/12/2026, skills alignées sur le guide Kom360 `2027-01-13.1`.
+Mis à jour le 16/12/2026, skills alignées sur le guide Kom360 `2027-01-16.1` (idées en retard : `late: true`, RX-045).
 
 ## Contents
 - La règle de tri
