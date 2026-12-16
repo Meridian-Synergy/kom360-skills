@@ -4,7 +4,8 @@ description: Answers Kom360 revision memos, then publishes only the variants Kom
 license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right, and a browser session for publishing.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
+  kom360-guide: "2027-01-13.1"
   homepage: "https://kom360.com"
 ---
 
@@ -18,20 +19,29 @@ Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Cod
 
 1. `Kom360:get_revision_requests` (optionally for one `account`): variants with status `changes_requested` and open memos, with the current content and the memo text, highest priority first.
 2. For each memo, change what the memo asks and only that. Re-read the strategy and account rules (`Kom360:get_brief` on an open job) when the memo is about tone, facts or rules. If `kom360-checking-posts` is installed, run its grid on the new version.
-3. `Kom360:submit_post_revision` with `variant`, the changed fields only (fields left out keep their value), `memo` (the memo id) and a short `reply` for the arbiter. The variant goes back to arbitration as `revised`.
+3. `Kom360:submit_post_revision` with `variant`, the changed fields only (fields left out keep their value), `memo` (the memo id) and a short `reply` for the arbiter. The variant goes back to arbitration as `revised`. A format the network cannot publish is refused here too (`format_unsupported`): fix it as the refusal says.
 4. If a media changed, upload its preview again (`Kom360:request_media_preview_upload`, HTTP PUT, `Kom360:confirm_media_preview`) for each position in `previews_missing`.
 5. A **rejected** variant is final: do not argue it, do not resubmit it as a new post.
+6. A variant whose publication is uncertain (`publication_uncertain`) is not revised until a person confirms it is not online.
+7. An idea sent back for another angle is not a post revision: answer it with `Kom360:propose_post_idea` and `revises` (see `kom360-drafting-posts`).
 
 ## Part 2: publications
 
+0. At the start of the run, if your host really shows your usage level, `Kom360:report_ai_quota`. An answer with `next_step: "wait_until"` brings nothing new until `resume_at`; a refusal `observation_only` means this instance does not publish (only an owner changes that in the App).
 1. `Kom360:get_publications_due`. Publish only the `due` list. Each item says whether a person approved it (`approved_by_person`, `approved_at`); if the person asked for "approved by a person only", skip the others and say so. Items in `waiting` (`approval_required`, `alert_not_sent`) or `blocked` (`account_paused`, `circuit_open`, `network_phase_too_low`, `access_mode_not_browser`) are not published.
-2. For each due variant, in the browser, by the interface only: publish exactly the approved text, media and first comment, once. One click on the publish button, never a second try.
-3. Do the account's after-publication `checklist` returned with the item (for example, post the first comment), and keep the evidence (URL, URN).
-4. `Kom360:record_publication`:
+2. For each due variant, call `Kom360:get_publications_due` again right before publishing: if it is no longer `due`, do not publish it. Check the format can be published as is; if not, see step 4 `failed`, never something close (terrain: RX-032, RX-037).
+3. In the browser, by the interface only: publish **exactly** the approved text, media, mentions and first comment (not a word changed, no emoji added). Check the network shows every media before clicking (terrain: RX-041). One click on the publish button, never a second try. Read the result: the post is visible on the profile; take its public link from the page or the tab's address, never through the clipboard (G2).
+4. Do the account's after-publication `checklist` returned with the item (for example, post the first comment), and keep the evidence (URL, URN). Close end-of-publication dialogs by their own button; never "Boost", "Promote" or a purchase.
+5. `Kom360:record_publication`, every time, failures included:
    - `published` with the public `url`, the real `published_at`, and the `checklist` items marked done with their evidence;
-   - `failed` with a factual `detail` (and `Kom360:report_incident` with `publish_failed` if the network blocked it);
+   - `failed` with a factual `detail` and `clicked`: was the network's publish button clicked? When in doubt, `clicked: true`. A failure after the click means the post may be online: the variant is blocked (`publication_uncertain`, `next_step: "wait_for_person_check"`) and nobody retries it, neither you nor a person, until a person confirms in Kom360 that it is not online;
+   - a format the network refused: `failed` with `clicked: false` and the reason, then `Kom360:submit_post_revision` with that reason; a person approves again. It is not an incident (terrain: RX-032). `Kom360:report_incident` is for a network that blocked the account (`publish_failed`, captcha, login, warning);
    - `scheduled` with `scheduled_at` if the approved variant was programmed with the network's own scheduler.
-5. A variant with `publish_via: "human_mobile"` never appears here and `record_publication` refuses it (`human_mobile_only`): a person publishes it from a phone.
+6. A variant with `publish_via: "human_mobile"` never appears here and `record_publication` refuses it (`human_mobile_only`): a person publishes it from a phone.
+
+## After an approval
+
+A person's approval brings back the time that was asked (`requested`) when the minimum delay had pushed it and it is still ahead. Read the scheduled times again after an approval and tell the person if one differs from what they chose (terrain: RX-038). At the end of the run, close every browser tab you opened (terrain: RX-035).
 
 ## Hand-off
 

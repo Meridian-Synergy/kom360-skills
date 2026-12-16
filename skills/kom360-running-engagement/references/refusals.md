@@ -1,12 +1,13 @@
 # Kom360 refusal codes for jobs and gestures
 
-A refusal comes back as `{ granted: false, refused: true, code, message, ... }`. It is a normal answer. `message` is translated into the connection's language; the extra fields explain it. Source: the Kom360 server catalogue (`kom360-api`, `src/i18n`), December 2026; unknown codes: read `message` and stop the gesture.
+A refusal comes back as `{ granted: false, refused: true, code, message, ... }`. It is a normal answer. `message` is translated into the connection's language; the extra fields explain it. Source: the Kom360 server catalogue (`kom360-api`, `src/i18n`) and its guide `2027-01-09.1`, December 2026; unknown codes: read `message` and stop the gesture.
 
 ## Contents
 - Stop the job
 - Skip this gesture
 - Wait for a person
 - Fix the call
+- Incident or not
 
 ## Stop the job (close with `Kom360:finish_job`, tell the person)
 
@@ -18,7 +19,9 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 | `billing.read_only` | the space is read only for lack of a valid subscription |
 | `no_policy` | rules not set for this account or gesture (`missing`): nothing happens before a person sets them |
 | `outside_schedule`, `weekend_or_holiday` | outside the account's schedule |
-| `runner_busy` | this instance already has a job running (`running_job_id`) |
+| `runner_busy` | this instance already has a job running (`running_job_id`); a job with no sign of life for 30 minutes is closed automatically |
+| `ai_quota` | the AI quota this instance reported reached the organisation's threshold: wait until `resume_at` (`next_step: "wait_until"`); finishing what was started (`record_action` of a granted token, `record_publication`, `report_incident`, `finish_job`) stays allowed |
+| `observation_only` | this instance is in observation (`get_status.runner.activity_scope`): no gesture, no publication; only an owner switches it to full mode in the App |
 | `runner_without_session` | no open browser session declared for the network |
 | `network_phase_too_low` | the account's phase does not allow this gesture yet (phase `read`: readings and scouting only) |
 | `access_mode_not_browser` | the account is not in browser mode: gestures belong to a person or the official API |
@@ -30,6 +33,7 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 | Code | Meaning |
 |---|---|
 | `quota_day`, `quota_first_day` | daily cap for this gesture reached (lower on the account's first day) |
+| `task_daily_cap` | the task's own daily cap for this gesture is reached (`cap`, `used`, `resets_at`): another gesture of the task, or stop |
 | `quota_target_gesture`, `quota_target_week` | cap per target reached |
 | `target_not_approved` | the target is not approved for this account: propose it with `Kom360:propose_target` |
 | `target_excluded`, `country_or_language_excluded`, `target_erased` (erased under GDPR), `target_shadow` (observation only) | no gesture on this target |
@@ -57,3 +61,21 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 | `key_right_missing` | the key lacks `required_right` |
 | `task_not_active`, `task_not_due`, `task_other_instance` | the task cannot run now (`next_due_at`) or belongs to another instance |
 | errors with `isError` (`job.not_found`, `reservation.expired`, `target.not_found`, `account.ambiguous`...) | a wrong call, not a refusal: check the ids; an expired reservation needs a new `Kom360:reserve_action` |
+
+## Incident or not
+
+`Kom360:report_incident` has two levels (`severity`, guide `2027-01-13.1`). **Blocking** stops only what it is about: the account's circuit breaker opens (account types), or the instance is paused, readings included (machine types), until a person lifts it. **Warning** (`non_blocking`) stops nothing: the job and the day go on. Each type has a default level; you may raise a warning to `blocking`, never lower a blocking type (refusal `severity_too_low`). The people are told by email: at once for a blocking incident, grouped every two hours for warnings.
+
+| Situation | `report_incident`? | Level (default) | Then |
+|---|---|---|---|
+| Captcha, identity check | yes, `captcha` | blocking | `Kom360:finish_job` (or `Kom360:record_publication` `failed`), stop |
+| Login prompt, logout | yes, `login` | blocking | same; a person signs in again |
+| Locked account | yes, `account_locked` | blocking | same |
+| Warning or "action blocked" from the network, comment refused or hidden | yes, `warning` | blocking | same |
+| Keystrokes sent to the wrong place | yes, `input_misdirected` | blocking | same |
+| The AI tool refuses to act | yes, `tool_blocked` | blocking | same |
+| A window or the file dialog unavailable | yes, `ui_unavailable` | warning | carry on with what you can; raise to blocking if nothing works any more (terrain: RX-032) |
+| Stopped at the time limit | yes, `timeout` | warning | the next run picks up |
+| A format the network refuses | no | `Kom360:record_publication` `failed` with the reason, then a revision |
+| A Kom360 refusal (cap, schedule, pause...) | no | note the code, no gesture |
+| No answer from Kom360 | no | no gesture, say so in the summary |

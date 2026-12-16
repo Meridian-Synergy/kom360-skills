@@ -10,12 +10,12 @@ The skills follow Kom360's own logic: the server enforces the rules, a person ap
 
 | Skill | What it does | Kom360 tools |
 |---|---|---|
-| [kom360-starting-the-day](skills/kom360-starting-the-day/SKILL.md) | Opens a work session and says what to do today. Starts nothing. | `get_status`, `get_onboarding`, `declare_instance`, `get_tasks_due`, `get_revision_requests`, `get_publications_due` |
-| [kom360-drafting-posts](skills/kom360-drafting-posts/SKILL.md) | Writes one variant per network from the strategy, voice and account rules, then submits for approval. | `get_tasks_due`, `start_job`, `get_brief`, `submit_post`, `request_media_preview_upload`, `confirm_media_preview`, `finish_job` |
-| [kom360-checking-posts](skills/kom360-checking-posts/SKILL.md) | A 24-point grid before submitting: forbidden topics, account rules, verifiable facts, language, length, voice, media rights, timing. | `get_brief` |
-| [kom360-running-engagement](skills/kom360-running-engagement/SKILL.md) | A cautious engagement job: reserve each gesture, respect caps and refusals, record each outcome. | `get_tasks_due`, `start_job`, `get_brief`, `reserve_action`, `record_action`, `propose_target`, `submit_finding`, `record_audience`, `record_post_metrics`, `report_incident`, `finish_job` |
-| [kom360-revising-and-publishing](skills/kom360-revising-and-publishing/SKILL.md) | Answers revision memos, publishes only what Kom360 lists as due, records each publication. | `get_revision_requests`, `submit_post_revision`, `request_media_preview_upload`, `confirm_media_preview`, `get_publications_due`, `record_publication`, `report_incident` |
-| [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | A sourced weekly review from statistics, the journal and pillar shares. Read only. | `get_status`, `get_brief`, and the Kom360 REST reads (`/stats`, `/jobs`, `/actions`, `/strategy`) |
+| [kom360-starting-the-day](skills/kom360-starting-the-day/SKILL.md) | Opens a work session and says what to do today. Starts nothing. | `get_status`, `get_onboarding`, `declare_instance`, `get_context`, `report_ai_quota`, `get_tasks_due`, `get_revision_requests`, `get_publications_due` |
+| [kom360-drafting-posts](skills/kom360-drafting-posts/SKILL.md) | Proposes light post ideas, then writes one variant per network from the strategy, charter and account rules, and submits for approval. | `get_context`, `get_inspiration_sources`, `record_source_check`, `propose_post_idea`, `get_tasks_due`, `start_job`, `get_brief`, `submit_post`, `request_media_preview_upload`, `confirm_media_preview`, `finish_job` |
+| [kom360-checking-posts](skills/kom360-checking-posts/SKILL.md) | A 24-point grid before submitting: forbidden topics, account rules, verifiable facts, language, length, voice, media rights, timing. | `get_brief`, `get_context` |
+| [kom360-running-engagement](skills/kom360-running-engagement/SKILL.md) | A cautious engagement job: reserve each gesture, respect caps and refusals, record each outcome. | `report_ai_quota`, `get_tasks_due`, `start_job`, `get_brief`, `reserve_action`, `record_action`, `propose_target`, `submit_finding`, `record_audience`, `record_post_metrics`, `report_incident`, `finish_job` |
+| [kom360-revising-and-publishing](skills/kom360-revising-and-publishing/SKILL.md) | Answers revision memos, publishes only what Kom360 lists as due, records each publication. | `report_ai_quota`, `get_revision_requests`, `submit_post_revision`, `propose_post_idea`, `request_media_preview_upload`, `confirm_media_preview`, `get_publications_due`, `record_publication`, `report_incident` |
+| [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | A sourced weekly review from statistics, the journal and pillar shares. Read only. | `get_status`, `get_context`, and the Kom360 REST reads (`/stats`, `/jobs`, `/actions`, `/strategy`) |
 | [kom360-proposing-changes](skills/kom360-proposing-changes/SKILL.md) | Turns repeated facts into proposals (rule, strategy block, learning, task, target) that a person accepts or dismisses. | `propose_rule`, `propose_strategy_change`, `propose_learning`, `propose_task`, `propose_target`, `get_brief` |
 
 Every skill carries the same guardrails ([shared/guardrails.md](shared/guardrails.md)): accept refusals, stop on emergency pauses and on `billing.read_only`, no server answer means no action, never invent an identifier, talk in the person's language and write in the account's language.
@@ -91,9 +91,15 @@ python3 scripts/check_skills.py         # this pack's checks
 python3 scripts/check_skills.py --fix   # also re-syncs the shared guardrails into every SKILL.md
 ```
 
-The script checks the frontmatter (allowed keys, `name` matching its folder, lowercase and hyphens, no reserved word, `description` non-empty, no angle brackets, at most 200 characters), the size of each `SKILL.md`, the links and anchors, references kept one level deep, a table of contents in long references, the 26 Kom360 tool names, the shared guardrails block, and the absence of em dashes. For Nod, it also checks that each `SKILL.md` stays under 20,000 characters, has no shell code block, and links repository files by their raw address (checked against the local file and its anchors).
+The script checks the frontmatter (allowed keys, `name` matching its folder, lowercase and hyphens, no reserved word, `description` non-empty, no angle brackets, at most 200 characters), the size of each `SKILL.md`, the links and anchors, references kept one level deep, a table of contents in long references, the Kom360 tool names, the shared guardrails block, and the absence of em dashes. For Nod, it also checks that each `SKILL.md` stays under 20,000 characters, has no shell code block, and links repository files by their raw address (checked against the local file and its anchors).
 
 The 200-character description limit is stricter than the Agent Skills specification (1,024): the claude.ai help article on custom skills states 200, so the pack keeps to it.
+
+A second script, `python3 scripts/check_tool_names.py`, checks that every Kom360 MCP tool named in the pack (written `Kom360:tool_name`, as a call `tool_name(`, or between backticks with the verb of a real tool) exists, and that every `SKILL.md` cites the current guide version in `metadata.kom360-guide`. The reference is `scripts/mcp-tools.json` (31 tools, guide `2027-01-13.1`), generated from the Kom360 API, which the CI cannot reach. When the Kom360 MCP server changes, regenerate it from a local checkout of `kom360-api`:
+
+```
+python3 scripts/gen_mcp_tools.py /path/to/kom360-api
+```
 
 Official validators used too: `quick_validate.py` from [anthropics/skills](https://github.com/anthropics/skills) (skill-creator) and `agentskills validate` from the `skills-ref` package ([agentskills.io](https://agentskills.io/specification)).
 
@@ -103,7 +109,8 @@ Official validators used too: `quick_validate.py` from [anthropics/skills](https
 - Claude platform docs, Agent Skills overview and best practices: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Claude Code skills: https://code.claude.com/docs/en/skills
 - claude.ai help: https://support.claude.com/en/articles/12512180-using-skills-in-claude and https://support.claude.com/en/articles/12512198-creating-custom-skills
-- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins.
+- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins. The skills follow guide `2027-01-13.1`.
+- Field feedback from a pilot: [references/terrain-correspondance.md](references/terrain-correspondance.md) (in French) says, for each lesson, which skill took it or why it stays with the machine's own setup.
 
 ## License
 

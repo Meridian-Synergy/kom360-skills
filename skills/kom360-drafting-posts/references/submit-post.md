@@ -1,6 +1,6 @@
 # `Kom360:submit_post`: fields and media previews
 
-Source: the Kom360 MCP server (`kom360-api`, `src/mcp/server.ts` and `src/services/posts.ts`), December 2026. The server is the authority: if a field here is refused, trust the error message and the latest `Kom360:get_onboarding`.
+Source: the Kom360 MCP server (`kom360-api`, `src/mcp/tools.ts` and `src/services/posts.ts`) and its guide `2027-01-13.1`, December 2026. The server is the authority: if a field here is refused, trust the error message and the latest `Kom360:get_onboarding`.
 
 ## Contents
 - Post fields
@@ -19,6 +19,7 @@ Source: the Kom360 MCP server (`kom360-api`, `src/mcp/server.ts` and `src/servic
 | `priority` | 1 to 100: 30 high, 20 normal (default), 10 low |
 | `source_url`, `entry_url` | optional URLs (where the idea comes from, where the post leads) |
 | `variants` | 1 to 20 variants, one per account |
+| `idea` | optional, id of the retained idea this post produces (from `ideas_to_produce`); refused with `post_idea.not_retained` or `post_idea.already_produced` |
 
 ## Variant fields
 
@@ -34,19 +35,21 @@ Source: the Kom360 MCP server (`kom360-api`, `src/mcp/server.ts` and `src/servic
 | `scheduled_at` | ISO date-time with offset |
 | `scheduled_date` | `YYYY-MM-DD`, used when `scheduled_at` is absent: the network's default slot that day |
 | `publish_via` | `agent` (default) or `human_mobile` |
-| `note` | up to 2,000 characters, for the approver |
+| `document_title` | title of the document of a `carousel_pdf`, up to 200 characters; required on LinkedIn (refusal `format_unsupported`, rule `linkedin.document_title`). Never put it in `note` |
+| `note` | up to 2,000 characters: why this version changed, or instructions for publishing; given back to the publishing agent |
 
 ## Answer
 
 - Every variant starts as `proposed`.
-- `scheduled_at_adjusted`: the reasons the server moved times (`default_slot`, `min_delay`, `min_gap`, `one_per_day`). The whole post moves by the same gap, keeping the spacing between variants.
+- `scheduled_at_adjusted`: one item per moved variant, `{ variant_id, requested, scheduled_at, reasons }`, reasons in `default_slot`, `min_delay`, `min_gap`, `one_per_day`. `requested` keeps the time asked (the default slot of `scheduled_date` when no time was given). The whole post moves by the same gap, keeping the spacing between variants. When a person approves, the requested time comes back if it is still ahead.
+- Refusal `format_unsupported` (also at `submit_post_revision`): the network cannot publish this format, with `network`, `rule`, `value`, `limit` and `source`. Examples from the guide: an X poll takes no media, Instagram takes 5 hashtags at most (text and hashtags list, each counted once), a LinkedIn text fits in 3,000 characters. Fix and submit again.
 - `previews_missing` and `next_step: "upload_media_previews"` while a media has no preview.
 
 ## Media previews
 
 The original stays on the machine or NAS; the reviewer sees a light preview.
 
-1. `Kom360:request_media_preview_upload` with `variant`, `media_index` (0 for the first media), `kind` and `content_type`.
+1. `Kom360:request_media_preview_upload` with `variant`, `media_index` (0 for the first media), `kind`, `content_type` and, for a PDF, `page` (1 to 20).
 2. HTTP PUT the file to `upload.url` with `upload.headers` (link valid 2 hours).
 3. `Kom360:confirm_media_preview` with `preview`. The answer lists `variant_previews_missing`.
 
@@ -56,6 +59,7 @@ The original stays on the machine or NAS; the reviewer sees a light preview.
 | `poster` (cover of a video) | same as `image` |
 | `clip` (optional) | 6 s at most, 480p, no sound, MP4 (H.264) or WebM, 2 MB |
 | `thumbnail` | 320 px wide, 50 KB, first media of each variant only; kept after the purge |
+| `image` of a PDF (`carousel_pdf`) | one image per page, 1080 x 1350, pages 1 to the last (20 at most), one call per page with `page`; `page` above 1 on another media: `preview_page_not_pdf` |
 
 The same file (same `url` or `local_path`) used by several variants of the post needs one upload. Example commands (from the Kom360 guide):
 
@@ -66,4 +70,4 @@ ffmpeg -ss 0 -t 6 -i video.mp4 -an -vf "scale=-2:480" -c:v libx264 -crf 30 -pix_
 curl -X PUT -H "Content-Type: image/webp" -H "x-upsert: true" --data-binary @preview.webp "$UPLOAD_URL"
 ```
 
-Refusals: `preview_too_large`, `preview_bad_type`, `preview_bad_dimensions` (make it lighter and ask for a new link); `preview_quota` (stop uploading previews: the post stays readable by its link or path); `preview_not_uploaded` (upload first); `preview_kind_mismatch`, `preview_too_many`.
+Refusals: `preview_too_large`, `preview_bad_type`, `preview_bad_dimensions` (make it lighter and ask for a new link); `preview_quota` (stop uploading previews: the post stays readable by its link or path); `preview_not_uploaded` (upload first); `preview_kind_mismatch`, `preview_too_many`, `preview_page_not_pdf`.

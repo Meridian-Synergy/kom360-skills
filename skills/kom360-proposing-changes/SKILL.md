@@ -4,7 +4,8 @@ description: Turns repeated facts into Kom360 proposals (rule, strategy block, l
 license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...); rules, tasks and targets need the gestures right, strategy and learnings the posts right.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
+  kom360-guide: "2027-01-13.1"
   homepage: "https://kom360.com"
 ---
 
@@ -22,9 +23,9 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
 |---|---|---|
 | A safeguard refuses work a person then approves (same keyword, language, hour, cap) | `Kom360:propose_rule` | `gestures` |
 | An account or hashtag the organisation must never touch | `Kom360:propose_rule` with `exclusion_add` | `gestures` |
-| The editorial line, pillars, voice, audiences, forbidden topics, network goals or calendar no longer fit | `Kom360:propose_strategy_change` | `posts` |
+| The editorial line, pillars, voice, audiences, forbidden topics, network goals, calendar or post charter no longer fit | `Kom360:propose_strategy_change` | `posts` |
 | Measured posts show what works or not | `Kom360:propose_learning` | `posts` |
-| Something should happen on a rhythm (readings, a daily review, post proposals) | `Kom360:propose_task` | `posts` for `post_proposal`, `gestures` otherwise |
+| Something should happen on a rhythm (engagement, replies, scouting, readings, a daily review, post proposals) | `Kom360:propose_task` | `posts` for `post_proposal`, `gestures` otherwise |
 | A new account, page, group or hashtag to engage with | `Kom360:propose_target` | `gestures` |
 
 ## Steps
@@ -43,9 +44,13 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
    - `strategy_change_dismissed` or `learning_rejected_before`: a person already said no (reason in `previous`); do not propose it again without new measurements taken after that decision.
 5. **Tell the person** what was proposed, why, with which evidence, and that it waits for them in the Kom360 App. Never present a proposal as applied.
 
+## Routines are tasks
+
+Any recurring work (an engagement run with its gestures and daily caps, replies, scouting, readings, a daily review) belongs in a Kom360 task a person accepts, visible in the App, never in a local schedule only the machine knows. A trial phase gets a review date, so it does not last forever (terrain: RX-034, KT-019). Shapes: [references/proposals.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-proposing-changes/references/proposals.md#propose_task).
+
 ## Strategy blocks
 
-`Kom360:propose_strategy_change` replaces **one whole block**: read the current value in `Kom360:get_brief` (`strategy`), change what is needed, send the entire block. Without `account`, it targets the organisation's strategy; with it, that account's override.
+`Kom360:propose_strategy_change` replaces **one whole block**: read the current value in `Kom360:get_brief` (`strategy`), change what is needed, send the entire block. Without `account`, it targets the organisation's strategy; with it, that account's override. The `charter` block (post charter by type) is accepted by an owner only.
 
 <!-- kom360:guardrails:start -->
 ## Guardrails (shared by every Kom360 skill)

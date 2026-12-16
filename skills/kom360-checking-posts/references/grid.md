@@ -1,6 +1,6 @@
 # Pre-submission grid
 
-One pass per variant. Field names refer to `Kom360:get_brief`.
+One pass per variant. Field names refer to `Kom360:get_brief` (in a job) or `Kom360:get_context` (without one: `strategy`, `charter`, publish slots, rules).
 
 ## Contents
 - A. Blocking
@@ -23,6 +23,7 @@ One pass per variant. Field names refer to `Kom360:get_brief`.
 7. **Pillar**: the post has a `pillar` that exists in `strategy.pillars`, and the content matches its description.
 8. **Line**: the post serves `strategy.line`.
 9. **Voice**: adjectives, address (`informal`, `formal`, `mixed`), length (`short`, `medium`, `long`), emoji (`none`, `few`, `many`) as in `strategy.voice`; nothing from `voice.dont`.
+9b. **Charter**: the post charter for this post type (`strategy.charter.types[type]`, else `default`): colours, font, logo and footer, image and video formats, writing rules, music rule.
 10. **Audience**: written for one of `strategy.audiences`.
 11. **Network goal**: fits `strategy.network_goals` for this network (for example, comments wanted: the post invites a reply).
 12. **Learnings**: does not go against a validated item of `strategy.learnings` without saying why.
@@ -31,7 +32,7 @@ One pass per variant. Field names refer to `Kom360:get_brief`.
 ## C. Network fit
 
 14. **Rewritten, not copied**: each variant is written for its network (format, hook, length, hashtag habits); two variants are not the same text.
-15. **Format**: `format` matches the media (`carousel` with several images, `carousel_pdf` with a PDF, `short` or `reel` with a video, `poll` on a network that has polls).
+15. **Format**: `format` matches the media (`carousel` with several images, `carousel_pdf` with a PDF, `short` or `reel` with a video, `poll` on a network that has polls), and the network can publish it as is; otherwise the server refuses with `format_unsupported` (an X poll takes no media, Instagram takes 5 hashtags at most, text and hashtags list counted once, a LinkedIn text fits in 3,000 characters). A `carousel_pdf` has its `document_title` in that field, not in `note` (terrain: RX-032, RX-036).
 16. **Mentions and hashtags**: handles exist as written (or are marked **ask**), no hashtag stuffing, no hashtag that belongs to a forbidden topic.
 17. **Link**: the link works and leads where the text says; if `policy.guidance` or `network_note` says where links go (body or first comment), follow it.
 18. **Network note**: nothing in `network_note` contradicts the plan (known interface limits, known refusals).
@@ -47,3 +48,4 @@ One pass per variant. Field names refer to `Kom360:get_brief`.
 22. `type` is given (`tender`, `feature`, `topic`, `welcome`, `share`, `joker`); without it, a person must approve.
 23. The planned time respects `publish_timing` and the account's minimum delay for unapproved posts (72 h by default); otherwise expect `scheduled_at_adjusted`.
 24. A variant meant to be posted from a phone has `publish_via: "human_mobile"`.
+24b. **Already approved, not yet published**: when a format rule is new, run line 15 again on these variants too, and send a revision for those that no longer pass (terrain: RX-037).

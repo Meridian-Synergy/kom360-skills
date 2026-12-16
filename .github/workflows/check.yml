@@ -15,3 +15,4 @@ jobs:
           python-version: '3.12'
       - run: pip install pyyaml==6.0.2
       - run: python3 scripts/check_skills.py
+      - run: python3 scripts/check_tool_names.py

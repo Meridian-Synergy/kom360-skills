@@ -1,6 +1,6 @@
 # Shapes of Kom360 proposals
 
-Source: the Kom360 MCP server and API documentation, December 2026. If the server refuses a shape, its error (`issues`) is the authority.
+Source: the Kom360 MCP server and API documentation, guide `2027-01-13.1`, December 2026. If the server refuses a shape, its error (`issues`) is the authority.
 
 ## Contents
 - propose_rule
@@ -36,6 +36,7 @@ The server re-reads the evidence and computes `relaxes`.
 | `forbidden_topics` | `[{ topic, note? }]` |
 | `network_goals` | `[{ network, intent, indicator }]`, indicator in followers, reach, views, reactions, comments, shares, clicks, profile_views |
 | `calendar` | `[{ title, start, end?, yearly?, pillar?, note? }]` |
+| `charter` | the post charter: colours, font, logo and footer, image and video formats, writing rules, music rule, by post type (`types[type]`, `default`); read the current value in `get_context.charter` and send it whole. Only an owner accepts it |
 
 ## propose_learning
 
@@ -43,8 +44,21 @@ The server re-reads the evidence and computes `relaxes`.
 
 ## propose_task
 
-`{ type, account?, title?, instruction?, rrule? or due_at?, timezone?, starts_at?, time_window?, params?, runner_id?, note? }`. Types: `engagement`, `scouting`, `audience_reading`, `post_metrics_reading` (these four need an account), `post_proposal`, `daily_review`, `custom` (needs an `instruction`). Recurring example: `rrule: "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0"`. Always created `proposed`.
+`{ type, account?, title?, instruction?, rrule? or due_at?, timezone?, starts_at?, time_window?, params?, runner_id?, note? }`. Types: `engagement`, `scouting`, `audience_reading`, `post_metrics_reading`, `replies` (these five need an account), `post_proposal`, `daily_review`, `custom` (needs an `instruction`). Recurring example: `rrule: "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0"`. Always created `proposed`.
+
+`params` by type (an unknown field is refused):
+
+| Type | `params` |
+|---|---|
+| `engagement` | `gestures` (the gestures aimed at), `daily_caps` (`{ gesture: 1 to 500 }`, the task's cap per local day of the account, gestures from `gestures`), `per_day` (`{ min, max }`, 1 to 12 runs a day in the time window) |
+| `scouting` | `query`, `max_targets` (1 to 100), `per_day` |
+| `replies` | `per_day` |
+| `post_metrics_reading` | `variant_id` and `day_offset` (D+N), both required |
+| `post_proposal` | `topic`, `count` (1 to 20) |
+| `audience_reading`, `daily_review`, `custom` | none |
+
+With `per_day`, Kom360 decides each day's occurrences in the window; `get_tasks_due` gives them one by one.
 
 ## propose_target
 
-`{ network, handle, url?, family?, category?, audience?, country?, language?, reason?, account? }`. Networks: instagram, linkedin, tiktok, youtube, x, facebook_page, facebook_group, reddit. Report the `readable_id` the server returns. Refused when the target matches an exclusion.
+`{ network, handle, url?, family?, category?, audience?, country?, language?, reason?, account? }`. Networks: instagram, linkedin, tiktok, youtube, x, facebook_page, facebook_group, reddit, threads, bluesky, pinterest, google_business_profile, mastodon, telegram, discord, slack. Report the `readable_id` the server returns. Refused when the target matches an exclusion.

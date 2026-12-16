@@ -11,6 +11,7 @@ Usage: python3 scripts/check_skills.py [--fix]
          shared/guardrails.md, then checks.
 Exit code 0 when every check passes, 1 otherwise. Needs PyYAML.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -30,15 +31,9 @@ COMPATIBILITY_MAX = 500
 BODY_MAX_LINES = 500
 REFERENCE_TOC_FROM = 100
 
-# The 26 tools of the Kom360 MCP server (kom360-api, src/mcp/server.ts, TOOL_NAMES).
-KOM360_TOOLS = {
-    "get_onboarding", "declare_instance", "start_job", "get_brief", "reserve_action", "record_action",
-    "finish_job", "get_status", "propose_target", "record_audience", "report_incident",
-    "submit_post", "get_revision_requests", "submit_post_revision", "get_publications_due",
-    "record_publication", "review_post", "get_tasks_due", "propose_task", "record_post_metrics",
-    "submit_finding", "request_media_preview_upload", "confirm_media_preview", "propose_rule",
-    "propose_strategy_change", "propose_learning",
-}
+# The tools of the Kom360 MCP server, kept in scripts/mcp-tools.json
+# (generated from kom360-api by scripts/gen_mcp_tools.py).
+KOM360_TOOLS = set(json.loads((ROOT / "scripts" / "mcp-tools.json").read_text(encoding="utf-8"))["tools"])
 
 START = "<!-- kom360:guardrails:start -->"
 END = "<!-- kom360:guardrails:end -->"
