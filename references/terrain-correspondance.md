@@ -1,6 +1,6 @@
 # Retours du terrain : ce que les skills en ont fait
 
-Un pilote a fait tourner des agents IA branchés sur Kom360, dans un navigateur, sur un poste de bureau partagé avec une personne. Chaque panne y est notée dans un registre (RX-001 à RX-042), avec des consignes proposées pour tout agent (G1 à G10). Ce tableau dit, pour chacune, où elle est passée dans ce dépôt, ou pourquoi elle n'y est pas. Les lignes sont résumées en termes génériques : aucun compte, aucune personne, aucun prospect.
+Un pilote a fait tourner des agents IA branchés sur Kom360, dans un navigateur, sur un poste de bureau partagé avec une personne. Chaque panne y est notée dans un registre (RX-001 à RX-046), avec des consignes proposées pour tout agent (G1 à G10). Ce tableau dit, pour chacune, où elle est passée dans ce dépôt, ou pourquoi elle n'y est pas. Les lignes sont résumées en termes génériques : aucun compte, aucune personne, aucun prospect.
 
 Mis à jour le 15/12/2026, skills alignées sur le guide Kom360 `2027-01-10.1`.
 
@@ -67,6 +67,10 @@ Trois issues :
 | RX-040 | Connexion interactive de l'agent qui expire pour les tâches sans surveillance | laissé au terrain : lancement de l'agent |
 | RX-041 | Fichier d'un carrousel annoncé déposé, absent du site | repris dans kom360-revising-and-publishing (vérifier que le réseau montre chaque média avant de publier) |
 | RX-042 | Script lancé à part sans son environnement, guide non lu | laissé au terrain : scripts du poste |
+| RX-043 | Routine déplacée vers une tâche Kom360 sans ses outils de geste : aucun geste de la journée | laissé au terrain : configuration des routines |
+| RX-044 | Refus `runner_without_session` : les agents ne déclaraient pas la session ouverte, de peur de contourner un refus | repris dans kom360-running-engagement (vérifier puis déclarer `open_sessions`) |
+| RX-045 | Étape qui attend une personne restée sans alerte avant l'échéance | côté Kom360 : courriel quotidien des cibles proposées, en plus de celui des posts |
+| RX-046 | Idée proposée avec une source trop mince pour son angle : production impossible | repris dans kom360-drafting-posts (references/ideas.md : sources primaires dès la proposition) |
 
 ## Les consignes G
 

@@ -22,7 +22,7 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
 - AI quota first: at the start of every run, if your host really shows your usage level, `Kom360:report_ai_quota` (`windows`, `source`); without a reliable figure, report nothing. A refusal `ai_quota` or `next_step: "wait_until"`: start nothing before `resume_at`.
 - From a task: `Kom360:get_tasks_due`, then `Kom360:start_job` with the `task_id` of a `due` item. Never force a `blocked` one. A task with several runs a day (`params.per_day`) gives one occurrence per run; several runs of the same type can follow one another in a window: after `Kom360:finish_job`, a new `Kom360:start_job` opens the next one (terrain: RX-022).
 - Without a task: `Kom360:start_job` with `type` (`engagement`, `scouting`, `replies`, `publish`, `audit`, `fast_watch`) and `account`. A `replies` job answers the comments and messages our account received.
-- Always pass `open_sessions`: only the networks where a session is really open in this instance's browser.
+- Always pass `open_sessions`: check in the browser that the session is really open, then declare those networks. It is the declaration Kom360 waits for, not a way around a refusal; without it, every gesture is refused `runner_without_session` (terrain: RX-044).
 - A refusal here (`runner_busy`: another job of this instance is still open; `outside_schedule`, `no_policy`, `already_done`, `ai_quota`, `observation_only`, a pause...) ends the skill cleanly: report it, it is not an error. `observation_only` means this instance is in observation (`get_status.runner.activity_scope`): only an owner changes that in the App, never ask for it to get past the refusal.
 
 ## 2. Read the brief
@@ -46,7 +46,7 @@ For a task, `task` carries the gesture instructions: the targeted gestures (`par
 
 ## 4. Along the way
 
-- A new account worth following later: `Kom360:propose_target` (a person approves it; report the `readable_id` the server returns).
+- A new account worth following later: `Kom360:propose_target` (a person approves it; report the `readable_id` the server returns). People validate proposals from a list, one line each: give a `reason` they can judge without opening the profile (what the account posts, its language, its link with our niche).
 - A post worth a gesture later: `Kom360:submit_finding`.
 - Our own counters, when the task asks: `Kom360:record_audience` (`measured`, `rounded` when the network shows "1.2k", `not_measured` with no counter when unreadable). Post statistics due: `Kom360:record_post_metrics` per `metrics_due` item. A gap stays a gap: never write a zero you did not read.
 

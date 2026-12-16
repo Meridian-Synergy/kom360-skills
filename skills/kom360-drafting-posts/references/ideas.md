@@ -35,6 +35,8 @@ To correct an idea you proposed that is still `proposed` (the person clarified i
 | `external_ref` | optional, reference of the object in a business software of the client, unique in the organisation |
 | `revises` | optional, id of the idea this proposal replaces |
 
+An idea rests on sources that cover its angle from the start: the request alone rarely says what the post promises (content, reason, where and when). Prefer **primary** sources (the body behind a standard, the regulator, the maker, an official list), always cited in `sources`; an idea with too thin a source ends in a production that cannot be done (terrain: RX-046).
+
 The call is idempotent: the same open idea comes back with `created: false`. Advised rhythm: a batch of 5 to 8 ideas a week (for example on Monday, for the next 3 weeks), drawn from the strategy, the sources and the news.
 
 ## Sources
