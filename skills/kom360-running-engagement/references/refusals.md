@@ -51,6 +51,9 @@ A refusal comes back as `{ granted: false, refused: true, code, message, ... }`.
 | `dm_answer_unknown` | `answer_key` is not a validated answer of this account: hand it over |
 | `dm_text_required` | a private reply needs its `text` |
 | `dm_link_not_allowed` | the text holds a link that is not in the validated answer: remove it |
+| `welcome_not_follower` | `criteria.welcome` on a target that is not a new follower of this account (or was there at the first reading): no welcome |
+| `already_welcomed` | the welcome comment is already done: the follower is now an ordinary target, gesture without `criteria.welcome` |
+| `welcome_expired` | more than 7 days since the follower was first seen, without a suitable post: given up |
 | `summary_personal_data` | `escalate_message`: the summary holds an email address or a phone number: rewrite it without |
 
 ## Wait for a person
