@@ -31,7 +31,7 @@ Source: the Kom360 MCP server (`kom360-api`, `src/mcp/tools.ts` and `src/service
 | `text` | up to 10,000 characters (the network's own limit is usually lower: check it) |
 | `first_comment` | up to 5,000 characters |
 | `mentions`, `hashtags` | up to 50 each |
-| `media` | up to 20 items `{ url? , local_path?, type, order? }`, `type` in `image`, `video`, `pdf`, `gif`, `audio`, `link`; `url` or `local_path` required |
+| `media` | up to 20 items `{ url? , local_path?, type, order?, content_sha256?, page_count? }`, `type` in `image`, `video`, `pdf`, `gif`, `audio`, `link`; `url` or `local_path` required; `content_sha256`: SHA-256 of the file (64 hex); `page_count`: PDF only, 1 to 20 |
 | `music` | `{ title, author?, library?, commercial_license }` for a video |
 | `scheduled_at` | ISO date-time with offset |
 | `scheduled_date` | `YYYY-MM-DD`, used when `scheduled_at` is absent: the network's default slot that day |
@@ -44,7 +44,8 @@ Source: the Kom360 MCP server (`kom360-api`, `src/mcp/tools.ts` and `src/service
 - Every variant starts as `proposed`.
 - `scheduled_at_adjusted`: one item per moved variant, `{ variant_id, requested, scheduled_at, reasons }`, reasons in `default_slot`, `min_delay`, `min_gap`, `one_per_day`. `requested` keeps the time asked (the default slot of `scheduled_date` when no time was given). The whole post moves by the same gap, keeping the spacing between variants. When a person approves, the requested time comes back if it is still ahead.
 - Refusal `format_unsupported` (also at `submit_post_revision`): the network cannot publish this format, with `network`, `rule`, `value`, `limit` and `source`. Examples from the guide: an X poll takes no media, Instagram takes 5 hashtags at most (text and hashtags list, each counted once), a LinkedIn text fits in 3,000 characters. Fix and submit again.
-- `previews_missing` and `next_step: "upload_media_previews"` while a media has no preview.
+- `previews_missing` and `next_step: "upload_media_previews"` while a media has no preview; with `page_count`, each entry also lists `missing_pages` (`{ media_index, page }`, pages with no preview at all).
+- `previews_stale` (`{ variant, media_index, kind, page }`): previews made for a previous content of the media (its `content_sha256` changed). Upload them again; `next_step` stays `upload_media_previews` until none is left.
 
 ## Media previews
 
@@ -52,7 +53,9 @@ The original stays on the machine or NAS; the reviewer sees a light preview.
 
 1. `Kom360:request_media_preview_upload` with `variant`, `media_index` (0 for the first media), `kind`, `content_type` and, for a PDF, `page` (1 to 20).
 2. HTTP PUT the file to `upload.url` with `upload.headers` (link valid 2 hours).
-3. `Kom360:confirm_media_preview` with `preview`. The answer lists `variant_previews_missing`.
+3. `Kom360:confirm_media_preview` with `preview`. The answer lists `variant_previews_missing`, `variant_missing_pages` and `variant_previews_stale`: what is still to upload.
+
+Content fingerprint (terrain: RX-048): give each media `content_sha256` (the SHA-256 of the file, `sha256sum file`) and, for a PDF, `page_count` (1 to 20), at `submit_post` and at every `submit_post_revision`. When the content changes, even at the same path, **every** preview of that media becomes stale: upload them all again. A person can approve a variant with a stale preview or a missing page only by confirming it.
 
 | Kind | Rules |
 |---|---|

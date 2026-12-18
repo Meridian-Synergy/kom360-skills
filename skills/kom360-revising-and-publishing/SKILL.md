@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right, and a browser session for publishing.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-02-02.1"
+  kom360-guide: "2027-02-03.1"
   homepage: "https://kom360.com"
 ---
 
@@ -20,7 +20,7 @@ Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Cod
 1. `Kom360:get_revision_requests` (optionally for one `account`): variants with status `changes_requested` and open memos, with the current content and the memo text, highest priority first.
 2. For each memo, change what the memo asks and only that. Re-read the strategy and account rules (`Kom360:get_brief` on an open job) when the memo is about tone, facts or rules. If `kom360-checking-posts` is installed, run its grid on the new version.
 3. `Kom360:submit_post_revision` with `variant`, the changed fields only (fields left out keep their value), `memo` (the memo id) and a short `reply` for the arbiter. The variant goes back to arbitration as `revised`. A format the network cannot publish is refused here too (`format_unsupported`): fix it as the refusal says.
-4. If a media changed, upload its preview again (`Kom360:request_media_preview_upload`, HTTP PUT, `Kom360:confirm_media_preview`) for each position in `previews_missing`.
+4. Give every media its `content_sha256` (SHA-256 of the file, for instance `sha256sum carousel.pdf`) and, for a PDF, its `page_count`, even when you did not touch it. If the content changed (even a file fixed at the same path), every preview of that media becomes stale: upload **all** of them again (`Kom360:request_media_preview_upload`, HTTP PUT, `Kom360:confirm_media_preview`), for each item of `previews_stale` and each position or page in `previews_missing` (`missing_pages`), not only the pages you think changed (terrain: RX-048). `Kom360:confirm_media_preview` tells you what is left (`variant_previews_stale`, `variant_missing_pages`). A person can approve a variant with a stale preview only by confirming it.
 5. A **rejected** variant is final: do not argue it, do not resubmit it as a new post.
 6. A variant whose publication is uncertain (`publication_uncertain`) is not revised until a person confirms it is not online.
 7. An idea sent back for another angle is not a post revision: answer it with `Kom360:propose_post_idea` and `revises` (see `kom360-drafting-posts`).
