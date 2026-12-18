@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-20.1"
+  kom360-guide: "2027-02-02.1"
   homepage: "https://kom360.com"
 ---
 
@@ -22,7 +22,7 @@ In Kom360 a post usually starts as a **light idea** a person retains, and is pro
 - **Propose ideas**: `Kom360:propose_post_idea` with a title, an angle in 2 to 3 lines, a `type` (`tender`, `topic`, `feature`, `joker`), a `pillar` and a `date`; no text per network, no media. A batch of 5 to 8 ideas a week is the advised rhythm. Read the strategy first, and the dismissed ideas (`get_brief.posts.ideas_dismissed`): never propose in a dismissed direction again (`post_idea_dismissed`).
 - **Sources**: `Kom360:get_inspiration_sources` lists the sources a person chose, due for reading (one reading a day at most); after reading, `Kom360:record_source_check` with each element seen.
 - **Rework**: an idea in `ideas_to_rework` (sent back with a memo, handed over by a person, or received from a business software of the client with `from_integration`) is answered with `Kom360:propose_post_idea` and `revises` set to its id. Keep its `external_ref`. If the received data is too thin (`quality: "thin"`), say so in the angle.
-- **Produce**: a retained idea appears in `ideas_to_produce` with `produce_by` (4 business days before its day); once `produce_by` has passed it carries `late: true` and comes first: produce it before anything else, the people have already been alerted (guide `2027-01-16.1`). Produce it with `Kom360:submit_post` and `idea` set to its id. Never produce an idea that is not retained.
+- **Produce**: a retained idea appears in `ideas_to_produce` with `produce_by` (4 business days before its day); once `produce_by` has passed it carries `late: true` and comes first: produce it before anything else, the people have already been alerted (guide `2027-01-16.1`). Produce it with `Kom360:submit_post` and `idea` set to its id, with a variant for **each network of the idea** (`networks`); a network that is really impossible (TikTok or YouTube without a video) goes in `networks_skipped: [{ network, reason }]`, otherwise the submission is refused (`post_idea.networks_not_covered`). Never produce an idea that is not retained.
 
 Steps 1 to 5 below produce a post, from a retained idea or from a `post_proposal` task.
 

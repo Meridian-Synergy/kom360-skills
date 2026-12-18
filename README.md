@@ -2,7 +2,7 @@
 
 [Version française](README.fr.md)
 
-Seven Agent Skills that teach Claude to do community management **with Kom360**: the memory of your social accounts (targets, rules per account, daily caps, journal, posts to approve, editorial strategy, tasks), served to your AI through the Kom360 MCP server.
+Nine Agent Skills that teach Claude to do community management **with Kom360**: the memory of your social accounts (targets, rules per account, daily caps, journal, posts to approve, editorial strategy, tasks), served to your AI through the Kom360 MCP server.
 
 The skills follow Kom360's own logic: the server enforces the rules, a person approves, the AI proposes, and every gesture is reserved before it is made and logged after. They never publish a post that was not approved, never apply a rule or a strategy change by themselves, and stop on emergency pauses and read-only subscriptions.
 
@@ -18,6 +18,7 @@ The skills follow Kom360's own logic: the server enforces the rules, a person ap
 | [kom360-weekly-review](skills/kom360-weekly-review/SKILL.md) | A sourced weekly review from statistics, the journal and pillar shares. Read only. | `get_status`, `get_context`, and the Kom360 REST reads (`/stats`, `/jobs`, `/actions`, `/strategy`) |
 | [kom360-proposing-changes](skills/kom360-proposing-changes/SKILL.md) | Turns repeated facts into proposals (rule, strategy block, learning, task, target) that a person accepts or dismisses. | `propose_rule`, `propose_strategy_change`, `propose_learning`, `propose_task`, `propose_target`, `get_brief` |
 | [kom360-watching-the-website](skills/kom360-watching-the-website/SKILL.md) | Watches the website: a Lighthouse run on this machine, and the tracked questions asked to AI engines to see whether the site is cited. | `get_tasks_due`, `start_job`, `get_context`, `record_site_audit`, `record_geo_probe`, `propose_geo_question`, `finish_job` |
+| [kom360-moderating-a-community](skills/kom360-moderating-a-community/SKILL.md) | Moderates a community the organisation administers: records join requests, pending posts and reports with a proposed decision, alerts a person when in doubt, executes only decided cases. Never a sanction without a person. | `get_tasks_due`, `start_job`, `get_brief`, `submit_community_case`, `raise_community_alert`, `reserve_community_action`, `record_community_action`, `report_incident`, `finish_job` |
 
 Every skill carries the same guardrails ([shared/guardrails.md](shared/guardrails.md)): accept refusals, stop on emergency pauses and on `billing.read_only`, no server answer means no action, never invent an identifier, talk in the person's language and write in the account's language.
 
@@ -96,7 +97,7 @@ The script checks the frontmatter (allowed keys, `name` matching its folder, low
 
 The 200-character description limit is stricter than the Agent Skills specification (1,024): the claude.ai help article on custom skills states 200, so the pack keeps to it.
 
-A second script, `python3 scripts/check_tool_names.py`, checks that every Kom360 MCP tool named in the pack (written `Kom360:tool_name`, as a call `tool_name(`, or between backticks with the verb of a real tool) exists, and that every `SKILL.md` cites the current guide version in `metadata.kom360-guide`. The reference is `scripts/mcp-tools.json` (36 tools, guide `2027-01-20.1`), generated from the Kom360 API, which the CI cannot reach. When the Kom360 MCP server changes, regenerate it from a local checkout of `kom360-api`:
+A second script, `python3 scripts/check_tool_names.py`, checks that every Kom360 MCP tool named in the pack (written `Kom360:tool_name`, as a call `tool_name(`, or between backticks with the verb of a real tool) exists, and that every `SKILL.md` cites the current guide version in `metadata.kom360-guide`. The reference is `scripts/mcp-tools.json` (40 tools, guide `2027-02-02.1`), generated from the Kom360 API, which the CI cannot reach. When the Kom360 MCP server changes, regenerate it from a local checkout of `kom360-api`:
 
 ```
 python3 scripts/gen_mcp_tools.py /path/to/kom360-api
@@ -110,7 +111,7 @@ Official validators used too: `quick_validate.py` from [anthropics/skills](https
 - Claude platform docs, Agent Skills overview and best practices: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 - Claude Code skills: https://code.claude.com/docs/en/skills
 - claude.ai help: https://support.claude.com/en/articles/12512180-using-skills-in-claude and https://support.claude.com/en/articles/12512198-creating-custom-skills
-- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins. The skills follow guide `2027-01-20.1`.
+- Kom360 MCP server: `get_onboarding` returns the current guide. If it differs from a skill, the guide wins. The skills follow guide `2027-02-02.1`.
 - Field feedback from a pilot: [references/terrain-correspondance.md](references/terrain-correspondance.md) (in French) says, for each lesson, which skill took it or why it stays with the machine's own setup.
 
 ## License

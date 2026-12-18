@@ -1,7 +1,7 @@
 {
   "source": "kom360-api, src/mcp/tools.ts (TOOL_NAMES) and src/mcp/onboarding.ts (GUIDE_VERSION)",
   "regenerate": "python3 scripts/gen_mcp_tools.py /path/to/kom360-api",
-  "guide_version": "2027-01-20.1",
+  "guide_version": "2027-02-02.1",
   "tools": [
     "confirm_media_preview",
     "declare_instance",
@@ -23,8 +23,10 @@
     "propose_strategy_change",
     "propose_target",
     "propose_task",
+    "raise_community_alert",
     "record_action",
     "record_audience",
+    "record_community_action",
     "record_geo_probe",
     "record_post_metrics",
     "record_publication",
@@ -34,8 +36,10 @@
     "report_incident",
     "request_media_preview_upload",
     "reserve_action",
+    "reserve_community_action",
     "review_post",
     "start_job",
+    "submit_community_case",
     "submit_finding",
     "submit_post",
     "submit_post_revision"

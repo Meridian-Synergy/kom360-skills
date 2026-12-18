@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...); rules, tasks and targets need the gestures right, strategy and learnings the posts right.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-20.1"
+  kom360-guide: "2027-02-02.1"
   homepage: "https://kom360.com"
 ---
 
