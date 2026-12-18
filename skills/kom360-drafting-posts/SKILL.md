@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-02-02.1"
+  kom360-guide: "2027-02-03.1"
   homepage: "https://kom360.com"
 ---
 
@@ -61,6 +61,7 @@ Run the grid of `kom360-checking-posts` on every variant (or, if that skill is n
 2. Read the answer:
    - `scheduled_at_adjusted`: the server moved the post (reasons `default_slot`, `min_delay`, `min_gap`, `one_per_day`; `requested` keeps the time asked). Report the new times. When a person approves, the requested time comes back by itself if it is still ahead; never move a time a person set (terrain: RX-038).
    - `format_unsupported`: fix the variant as the refusal says and submit again with the same slug.
+   - Declare `content_sha256` (SHA-256 of the file) on every media and `page_count` on a PDF: then every page counts, and a file changed later makes its old previews stale (`previews_stale`, terrain: RX-048).
    - `previews_missing` with `next_step: "upload_media_previews"`: for **each** listed media position, make a light preview, `Kom360:request_media_preview_upload` (`variant`, `media_index`, `kind`, `content_type`), HTTP PUT the file to `upload.url` with `upload.headers`, then `Kom360:confirm_media_preview`. One preview per media (a 6-image carousel needs 6; a PDF needs one image per page, with `page`). Limits and refusals: [references/submit-post.md](https://raw.githubusercontent.com/Meridian-Synergy/kom360-skills/main/skills/kom360-drafting-posts/references/submit-post.md#media-previews), section "Media previews".
    - Refusals such as `post.pillar_unknown`: fix and submit again with the same slug.
 3. Read the answer back against what publishing will need (text, first comment, media, `document_title`, time): a field the server did not keep cannot be published later (terrain: RX-036).
