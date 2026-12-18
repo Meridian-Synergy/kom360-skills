@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...).
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-20.1"
+  kom360-guide: "2027-02-02.1"
   homepage: "https://kom360.com"
 ---
 
@@ -27,7 +27,7 @@ Tools come from the Kom360 MCP server. They are written `Kom360:tool_name`; in C
 2. **Guide.** If `guide.outdated` is true, call `Kom360:get_onboarding` and read what changed.
 3. **Context.** Call `Kom360:get_context` (right `read`, allowed in observation, no job needed): accounts and their rules, editorial strategy, post charter, pillars, publish slots, exclusions, targets (`account` for one account, `targets_limit` and `targets_offset` to page the targets). It is the memory the other skills read before acting.
 4. **AI quota.** If your host really shows your usage level (status line, rate limit headers or events), report it with `Kom360:report_ai_quota` (`windows` with `used_percent` and `resets_at`, `source`). Without a reliable figure, report nothing. An answer with `next_step: "wait_until"` or a refusal `ai_quota` means this instance waits until `resume_at`: plan nothing before that time.
-5. **What is due.** Call `Kom360:get_tasks_due` (right `gestures`). It also records missed occurrences on the server; that is expected. Keep `due` (with `occurrence.deadline` and `late`), `blocked` (with `reason`, `next_window_start`, `pause`; reasons include `ai_quota` and `observation_only`), `upcoming`, `ideas_to_produce`, `ideas_to_rework`, `sources_due`, `counts.metrics_due` and `next_step`. A task with several runs a day (`params.per_day`) comes back once per occurrence: nothing to compute on your side.
+5. **What is due.** Call `Kom360:get_tasks_due` (right `gestures`). It also records missed occurrences on the server; that is expected. Keep `due` (with `occurrence.deadline` and `late`), `blocked` (with `reason`, `next_window_start`, `pause`; reasons include `ai_quota` and `observation_only`), `upcoming`, `ideas_to_produce`, `ideas_to_rework`, `sources_due`, `community_cases_to_execute` (cases a person decided in a community, waiting for you), `counts.metrics_due` and `next_step`. A task with several runs a day (`params.per_day`) comes back once per occurrence: nothing to compute on your side.
 6. **Post loop** (right `posts` only):
    - `Kom360:get_revision_requests`: variants sent back with a memo;
    - `Kom360:get_publications_due`: the `due` list, and what must wait or is blocked, with the reason.
@@ -37,13 +37,14 @@ Tools come from the Kom360 MCP server. They are written `Kom360:tool_name`; in C
    3. Revisions to answer (count, highest priority first).
    4. Publications due now, and those waiting for an approval.
    5. Ideas: retained ideas to produce (`ideas_to_produce`, with `produce_by`; `late: true` first), ideas sent back or handed over by a person (`ideas_to_rework`), sources to read (`sources_due`).
-   6. Statistics readings due (`counts.metrics_due`).
-   7. Blocked tasks with their reason and next window; upcoming tasks.
-8. **Ask** which item to start. Point to the matching skill: `kom360-running-engagement` for an engagement, replies, scouting or reading task, `kom360-drafting-posts` for a post proposal or ideas, `kom360-revising-and-publishing` for revisions and publications, `kom360-weekly-review` for a review.
+   6. Communities: decided cases to execute (`community_cases_to_execute`).
+   7. Statistics readings due (`counts.metrics_due`).
+   8. Blocked tasks with their reason and next window; upcoming tasks.
+8. **Ask** which item to start. Point to the matching skill: `kom360-running-engagement` for an engagement, replies, scouting or reading task, `kom360-drafting-posts` for a post proposal or ideas, `kom360-revising-and-publishing` for revisions and publications, `kom360-moderating-a-community` for a moderation task or decided community cases, `kom360-watching-the-website` for a website watch, `kom360-weekly-review` for a review.
 
 ## When there is nothing to do
 
-If `due`, `ideas_to_produce`, `ideas_to_rework` and `sources_due` are all empty, there is no work: say so and stop. A timer that asks `Kom360:get_tasks_due` only needs a plain HTTP call and should wake the AI only when one of these lists is not empty (G6, terrain: RX-019). Recurring work lives in Kom360 tasks, visible in the App, not in a local schedule; propose a missing one with `kom360-proposing-changes` (terrain: RX-034).
+If `due`, `ideas_to_produce`, `ideas_to_rework` and `sources_due` are all empty and `community_cases_to_execute` is zero, there is no work: say so and stop. A timer that asks `Kom360:get_tasks_due` only needs a plain HTTP call and should wake the AI only when one of these lists is not empty (G6, terrain: RX-019). Recurring work lives in Kom360 tasks, visible in the App, not in a local schedule; propose a missing one with `kom360-proposing-changes` (terrain: RX-034).
 
 ## Before a network is connected
 
@@ -59,6 +60,7 @@ Due now (<n>):
 Mode: <full | observation> · AI quota: <level, or not reported, or waiting until <time>>
 Revisions: <n> · Publications due: <n> (waiting for approval: <n>)
 Ideas: to produce <n> · to rework <n> · sources to read <n>
+Community cases to execute: <n>
 Readings due: <n>
 Blocked: <task> (<reason>, next window <time>)
 Upcoming: <task> at <time>

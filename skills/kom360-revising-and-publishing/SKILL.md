@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right, and a browser session for publishing.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-01-20.1"
+  kom360-guide: "2027-02-02.1"
   homepage: "https://kom360.com"
 ---
 
@@ -24,11 +24,12 @@ Tools come from the Kom360 MCP server, written `Kom360:tool_name` (in Claude Cod
 5. A **rejected** variant is final: do not argue it, do not resubmit it as a new post.
 6. A variant whose publication is uncertain (`publication_uncertain`) is not revised until a person confirms it is not online.
 7. An idea sent back for another angle is not a post revision: answer it with `Kom360:propose_post_idea` and `revises` (see `kom360-drafting-posts`).
+8. A memo without a variant is for the **whole post**. Kind `change_request`: its variants come back for changes, revise each as above. Kind `note` (for instance "this post on every active network"): no status changes, do only what it asks and answer with `Kom360:submit_post(slug, memo, reply)`, adding variants if it asks for them (see `kom360-drafting-posts`); the reply closes it.
 
 ## Part 2: publications
 
 0. At the start of the run, if your host really shows your usage level, `Kom360:report_ai_quota`. An answer with `next_step: "wait_until"` brings nothing new until `resume_at`; a refusal `observation_only` means this instance does not publish (only an owner changes that in the App).
-1. `Kom360:get_publications_due`. Publish only the `due` list. Each item says whether a person approved it (`approved_by_person`, `approved_at`); if the person asked for "approved by a person only", skip the others and say so. Items in `waiting` (`approval_required`, `alert_not_sent`) or `blocked` (`account_paused`, `circuit_open`, `network_phase_too_low`, `access_mode_not_browser`) are not published.
+1. `Kom360:get_publications_due`. Publish only the `due` list. Each item says whether a person approved it (`approved_by_person`, `approved_at`); if the person asked for "approved by a person only", skip the others and say so. An item with `outside_publish_schedule: true` is due all the same. Items in `waiting` (`approval_required`, `alert_not_sent`, `time_set_by_person`: a person chose the time, it never goes out without an approval) or `blocked` (`account_paused`, `circuit_open`, `network_phase_too_low`, `access_mode_not_browser`) are not published.
 2. For each due variant, call `Kom360:get_publications_due` again right before publishing: if it is no longer `due`, do not publish it. Check the format can be published as is; if not, see step 4 `failed`, never something close (terrain: RX-032, RX-037).
 3. In the browser, by the interface only: publish **exactly** the approved text, media, mentions and first comment (not a word changed, no emoji added). Check the network shows every media before clicking (terrain: RX-041). One click on the publish button, never a second try. Read the result: the post is visible on the profile; take its public link from the page or the tab's address, never through the clipboard (G2).
 4. Do the account's after-publication `checklist` returned with the item (for example, post the first comment), and keep the evidence (URL, URN). Close end-of-publication dialogs by their own button; never "Boost", "Promote" or a purchase.

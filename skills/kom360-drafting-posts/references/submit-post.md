@@ -19,7 +19,8 @@ Source: the Kom360 MCP server (`kom360-api`, `src/mcp/tools.ts` and `src/service
 | `priority` | 1 to 100: 30 high, 20 normal (default), 10 low |
 | `source_url`, `entry_url` | optional URLs (where the idea comes from, where the post leads) |
 | `variants` | 1 to 20 variants, one per account |
-| `idea` | optional, id of the retained idea this post produces (from `ideas_to_produce`); refused with `post_idea.not_retained` or `post_idea.already_produced` |
+| `idea` | optional, id of the retained idea this post produces (from `ideas_to_produce`); refused with `post_idea.not_retained` or `post_idea.already_produced`. The post needs a variant for each network of the idea, or the network in `networks_skipped` (`post_idea.networks_not_covered`, with `missing`) |
+| `networks_skipped` | optional, `[{ network, reason }]`: networks really impossible for this post; the person sees the reason. Also for a post without an idea and for an addition |
 
 ## Variant fields
 
@@ -71,3 +72,7 @@ curl -X PUT -H "Content-Type: image/webp" -H "x-upsert: true" --data-binary @pre
 ```
 
 Refusals: `preview_too_large`, `preview_bad_type`, `preview_bad_dimensions` (make it lighter and ask for a new link); `preview_quota` (stop uploading previews: the post stays readable by its link or path); `preview_not_uploaded` (upload first); `preview_kind_mismatch`, `preview_too_many`, `preview_page_not_pdf`.
+
+## Adding variants to an existing post
+
+`Kom360:submit_post` with the **same slug** adds the variants of the accounts missing from the post and leaves the others untouched (same checks as a creation); the answer lists `added_variants` (`created: false`). If every requested variant already exists, nothing is written: refusal `post_exists` (change a variant with `Kom360:submit_post_revision`). A whole-post memo (a memo without a variant) is answered the same way, with `memo` (its id) and `reply`: the reply closes it. A whole-post memo of kind `note` changes no status: do only what it asks, and `reply` alone closes it, even without a new variant.
