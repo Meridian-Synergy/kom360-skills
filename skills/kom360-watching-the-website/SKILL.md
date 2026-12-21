@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the posts right, a browser, and Lighthouse (Chrome DevTools or the lighthouse CLI).
 metadata:
   version: "0.1.0"
-  kom360-guide: "2027-02-03.1"
+  kom360-guide: "2027-02-04.1"
   homepage: "https://kom360.com"
 ---
 

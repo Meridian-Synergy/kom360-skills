@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs an MCP client connected to the Kom360 MCP server (https://mcp.kom360.com), by OAuth sign-in or with an AI instance key (k360_...), with the gestures right, and a browser session the person opened.
 metadata:
   version: "0.2.0"
-  kom360-guide: "2027-02-03.1"
+  kom360-guide: "2027-02-04.1"
   homepage: "https://kom360.com"
 ---
 
@@ -27,7 +27,11 @@ Reference files are linked by their raw GitHub address: if your skill loader cop
 
 ## 2. Read the brief
 
-`Kom360:get_brief` with the job id. Keep: `account.execution_mode` (`assisted` or `autonomous`), `account.phase` (in phase `read`, no visible gesture at all: readings and scouting only), `account.languages`, `account.comment_autonomous_max_words`, `remaining_today`, `remaining_today_total`, `first_day`, `schedule`, `gap_seconds`, `targets` (approved, least solicited first), `exclusions`, `policy.guidance`, `network_note`, `findings`, `metrics_due`, `strategy.forbidden_topics`.
+`Kom360:get_brief` with the job id. Keep: `account.execution_mode` (`assisted` or `autonomous`), `account.phase` (in phase `read`, no visible gesture at all: readings and scouting only), `account.languages`, `account.comment_autonomous_max_words`, `remaining_today`, `remaining_today_total`, `first_day`, `schedule`, `gap_seconds`, `targets` (in the order to handle them, see below), `watch` (the account's favorite targets), `exclusions`, `policy.guidance`, `network_note`, `findings`, `metrics_due`, `strategy.forbidden_topics`.
+
+**Order of the targets** (favorite targets, guide 2027-02-04.1): `targets` comes in the order to handle them. First the favorites a person starred in the App ("To watch", `favorite: true`), then the least solicited this week; on a tie only, the largest audience. Each target says why it is there: `priority_reason` is `favorite`, `rotation` or `audience`. Work down the list; never reorder it by audience yourself. A target at its weekly cap is not in `targets`, favorites included.
+
+**Watch first**: at the start of every run, open the profiles in `watch` and look at their new posts before anything else, even when they are at their weekly cap (reading is not a gesture). A post worth a gesture still goes through `Kom360:reserve_action`; if the target is at its cap, the refusal is the answer. Never star or unstar a target: that is the person's decision in the App.
 
 For a task, `task` carries the gesture instructions: the targeted gestures (`params.gestures`), the task's daily cap per gesture (`task.daily_caps`) and what is already used today (`task.used_today`, local day of the account). They come from Kom360, not from local instructions: follow them (terrain: RX-034, KT-019).
 
